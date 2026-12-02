@@ -7,13 +7,15 @@ export type Product = Readonly<{
   slug: string;
 }>;
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 function shirt(id: string, title: string, slug: string): Product {
   return {
     id,
     title,
-    image: `/signature/${slug}-1280.webp`,
-    smallImage: `/signature/${slug}-640.webp`,
-    largeImage: `/signature/${slug}-1920.webp`,
+    image: `${basePath}/signature/${slug}-1280.webp`,
+    smallImage: `${basePath}/signature/${slug}-640.webp`,
+    largeImage: `${basePath}/signature/${slug}-1920.webp`,
     slug,
   };
 }
