@@ -1,10 +1,37 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent, PointerEvent } from "react";
+import { flushSync } from "react-dom";
 import { initialProductIndex, products } from "../data/products";
 import type { Product } from "../data/products";
 import { CarouselControls } from "./CarouselControls";
 import { HeroBrandLogo } from "./HeroBrandLogo";
 import { ProductSlide, type SlidePosition } from "./ProductSlide";
+import { clearScrub, play, readScenes, scrub, type Direction } from "./carouselMotion";
+
+type Scenes = ReturnType<typeof readScenes>;
+type Transition = {
+  scenes: Scenes;
+  direction: Direction;
+  animations: Animation[];
+  progress: () => number;
+};
+
+type PointerSample = { x: number; time: number };
+type Gesture = {
+  id: number;
+  start: PointerSample;
+  y: number;
+  samples: PointerSample[];
+  scenes?: Scenes;
+  interrupted: boolean;
+  previousX: number;
+  position: number;
+  direction: Direction;
+  progress: number;
+  drawnDirection?: Direction;
+};
+
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function wrap(index: number) {
   return (index + products.length) % products.length;
@@ -19,11 +46,82 @@ function positionFor(offset: number): SlidePosition {
 
 export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => void }) {
   const [activeIndex, setActiveIndex] = useState(initialProductIndex);
-  const gesture = useRef<{ id: number; x: number; y: number } | null>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const gesture = useRef<Gesture | null>(null);
+  const pendingFrame = useRef(0);
   const suppressClick = useRef(false);
+  const queue = useRef<Direction[]>([]);
+  const transition = useRef<Transition | null>(null);
 
-  function step(offset: -1 | 1) {
-    setActiveIndex((index) => wrap(index + offset));
+  useEffect(() => () => {
+    cancelAnimationFrame(pendingFrame.current);
+    pendingFrame.current = 0;
+    for (const animation of transition.current?.animations ?? []) animation.cancel();
+    transition.current = null;
+    queue.current = [];
+  }, []);
+
+  function commit(direction: Direction) {
+    flushSync(() => setActiveIndex((index) => wrap(index + direction)));
+  }
+
+  function settle(scenes: Scenes, direction: Direction, progress: number, advance: boolean) {
+    const scene = scenes[direction];
+    const end = advance ? 1 : 0;
+    const run: Transition = { scenes, direction, animations: [], progress: () => progress };
+    transition.current = run;
+
+    function finish() {
+      if (transition.current !== run) return;
+      // Commit the new slots before removing the filled animations, even at the wrap.
+      if (advance) commit(direction);
+      for (const animation of run.animations) animation.cancel();
+      clearScrub(scene);
+      transition.current = null;
+      const next = queue.current.shift();
+      if (next !== undefined) step(next);
+    }
+
+    if (reducedMotion() || progress === end) {
+      finish();
+      return;
+    }
+
+    function animate() {
+      if (transition.current !== run) return;
+      if (reducedMotion()) {
+        finish();
+        return;
+      }
+      const base = scene.mobile ? 450 : 600;
+      const duration = Math.max(150, base * Math.abs(end - progress));
+      Object.assign(run, play(scene, progress, end, duration));
+      clearScrub(scene, scene.mobile);
+      void Promise.all(run.animations.map((animation) => animation.finished)).then(finish, finish);
+    }
+
+    const incoming = scene.slides.find(({ from }) => from.opacity === 0)?.slide.querySelector("img");
+    if (advance && incoming && !incoming.complete) {
+      // On a slow connection, let the two visible shirts move even if the outer one is still loading.
+      const waitLimit = new Promise<void>((resolve) => window.setTimeout(resolve, 150));
+      void Promise.race([incoming.decode(), waitLimit]).then(animate, animate);
+    } else {
+      animate();
+    }
+  }
+
+  function step(direction: Direction) {
+    if (transition.current || gesture.current?.scenes) {
+      queue.current.push(direction);
+      return;
+    }
+    if (!stage.current) return;
+    gesture.current = null;
+    if (reducedMotion()) {
+      commit(direction);
+      return;
+    }
+    settle(readScenes(stage.current), direction, 0, true);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -37,23 +135,119 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
     }
   }
 
-  function startSwipe(event: PointerEvent<HTMLDivElement>) {
-    suppressClick.current = false;
-    if (!event.isPrimary || event.pointerType === "mouse") return;
-    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  function startDrag(event: PointerEvent<HTMLDivElement>) {
+    if (!event.isPrimary || event.button !== 0 || gesture.current) return;
+    suppressClick.current = transition.current !== null;
+    const start = { x: event.clientX, time: event.timeStamp };
+    gesture.current = {
+      id: event.pointerId,
+      start,
+      y: event.clientY,
+      samples: [start],
+      previousX: start.x,
+      interrupted: false,
+      position: 0,
+      direction: 1,
+      progress: 0,
+    };
   }
 
-  function endSwipe(event: PointerEvent<HTMLDivElement>) {
-    const start = gesture.current;
-    if (!start || start.id !== event.pointerId) return;
+  function moveDrag(event: PointerEvent<HTMLDivElement>) {
+    const drag = gesture.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.start.x;
+    const dy = event.clientY - drag.y;
+    if (!drag.scenes) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+      if (Math.abs(dx) <= Math.abs(dy) * 1.25) {
+        suppressClick.current = true;
+        gesture.current = null;
+        return;
+      }
+      const running = transition.current;
+      if (running) {
+        // Use the current eased position, then give the same four nodes to the finger.
+        const progress = running.progress();
+        drag.scenes = running.scenes;
+        drag.position = running.direction * progress;
+        drag.drawnDirection = running.direction;
+        drag.interrupted = true;
+        drag.previousX = event.clientX;
+        transition.current = null;
+        scrub(drag.scenes[running.direction], progress);
+        for (const animation of running.animations) animation.cancel();
+      } else {
+        drag.scenes = readScenes(event.currentTarget);
+      }
+      event.currentTarget.setPointerCapture(event.pointerId);
+      suppressClick.current = true;
+    }
+
+    const delta = drag.previousX - event.clientX;
+    drag.previousX = event.clientX;
+    const movement = delta < 0 ? -1 : 1;
+    drag.position += delta / drag.scenes[movement].travel;
+    drag.samples = drag.samples.filter((sample) => event.timeStamp - sample.time <= 100);
+    drag.samples.push({ x: event.clientX, time: event.timeStamp });
+    if (pendingFrame.current || reducedMotion()) return;
+
+    pendingFrame.current = requestAnimationFrame(() => {
+      pendingFrame.current = 0;
+      if (stage.current) paintDrag(drag, stage.current);
+    });
+  }
+
+  function paintDrag(drag: Gesture, stageElement: HTMLDivElement) {
+    let scenes = drag.scenes!;
+    let direction: Direction = drag.position < 0 ? -1 : 1;
+    if (drag.drawnDirection && drag.drawnDirection !== direction) {
+      clearScrub(scenes[drag.drawnDirection]);
+    }
+    // A follow-up swipe can finish an interrupted step and keep pulling the
+    // next garment, including across 9 ↔ 1, with no reset of the pointer.
+    if (drag.interrupted && Math.abs(drag.position) >= 1) {
+      scrub(scenes[direction], 1);
+      commit(direction);
+      clearScrub(scenes[direction]);
+      drag.position -= direction;
+      scenes = readScenes(stageElement);
+      drag.scenes = scenes;
+      drag.interrupted = false;
+      direction = drag.position < 0 ? -1 : 1;
+    }
+    drag.direction = direction;
+    drag.progress = Math.min(Math.abs(drag.position), 1);
+    scrub(scenes[direction], drag.progress);
+    drag.drawnDirection = direction;
+  }
+
+  function endDrag(event: PointerEvent<HTMLDivElement>, cancelled = false) {
+    const drag = gesture.current;
+    if (!drag || drag.id !== event.pointerId) return;
     gesture.current = null;
+    if (!drag.scenes) return;
 
-    const dx = event.clientX - start.x;
-    const dy = event.clientY - start.y;
-    if (Math.abs(dx) < 34 || Math.abs(dx) <= Math.abs(dy) * 1.25) return;
+    cancelAnimationFrame(pendingFrame.current);
+    pendingFrame.current = 0;
+    if (!reducedMotion()) {
+      paintDrag(drag, event.currentTarget);
+    } else {
+      drag.direction = drag.position < 0 ? -1 : 1;
+      drag.progress = Math.min(Math.abs(drag.position), 1);
+    }
 
-    suppressClick.current = true;
-    step(dx < 0 ? 1 : -1);
+    const scene = drag.scenes[drag.direction];
+    const distance = drag.progress * scene.travel;
+    const threshold = Math.min(88, Math.max(44, scene.travel * .24));
+    const recent = drag.samples.find((sample) => event.timeStamp - sample.time <= 100);
+    const latest = drag.samples[drag.samples.length - 1];
+    const velocity = recent
+      ? (recent.x - latest.x) * drag.direction / Math.max(1, event.timeStamp - recent.time)
+      : 0;
+    const advance = !cancelled && (drag.interrupted
+      ? drag.progress >= .5 || (distance >= 24 && velocity >= .48)
+      : distance >= threshold || (distance >= 24 && velocity >= .48));
+    settle(drag.scenes, drag.direction, drag.progress, advance);
   }
 
   function guardClick(event: MouseEvent<HTMLDivElement>) {
@@ -66,11 +260,17 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
   return (
     <section className="carousel" aria-label="Футболки коллекции" aria-roledescription="карусель" tabIndex={-1} onKeyDown={onKeyDown}>
       <div
+        ref={stage}
         className="carousel-stage"
-        onPointerDown={startSwipe}
-        onPointerUp={endSwipe}
-        onPointerCancel={(event) => {
-          if (gesture.current?.id === event.pointerId) gesture.current = null;
+        onPointerDown={startDrag}
+        onPointerMove={moveDrag}
+        onPointerUp={endDrag}
+        onPointerCancel={(event) => endDrag(event, true)}
+        onLostPointerCapture={(event) => {
+          if (event.target === event.currentTarget) endDrag(event, true);
+        }}
+        onPointerLeave={(event) => {
+          if (!gesture.current?.scenes) endDrag(event, true);
         }}
         onClickCapture={guardClick}
       >
@@ -83,8 +283,9 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
               key={product.id}
               product={product}
               position={position}
-              preload={Math.abs(offset) === 2}
+              offset={offset}
               onActivate={() => {
+                if (transition.current || gesture.current?.scenes) return;
                 if (position === "active") onSelect(product);
                 if (position === "previous") step(-1);
                 if (position === "next") step(1);

@@ -82,6 +82,7 @@ button:not(.product-slide):active { opacity: .68; }
   --side-y: calc(12.2 * var(--unit));
   --side-x: calc(21.3 * var(--unit) + clamp(27px, 2.2vw, 38px));
   --side-scale: .755;
+  --offstage-x: max(calc(1.85 * var(--side-x)), calc(43 * var(--unit) + 4px));
   position: relative;
 }
 
@@ -116,9 +117,6 @@ button:not(.product-slide):active { opacity: .68; }
   width: var(--shirt-width);
   transform: translate(calc(-50% + var(--x)), var(--y)) scale(var(--scale));
   transform-origin: top center;
-  transition: transform 250ms cubic-bezier(.23, 1, .32, 1),
-              opacity 160ms ease-out,
-              z-index 250ms linear;
   touch-action: pan-y pinch-zoom;
   pointer-events: none;
 }
@@ -133,12 +131,8 @@ button:not(.product-slide):active { opacity: .68; }
 }
 
 .product-slide[data-position^="offstage"] { z-index: 0; opacity: 0; }
-.product-slide[data-position="offstage-left"] { --x: calc(-1.85 * var(--side-x)); }
-.product-slide[data-position="offstage-right"] { --x: calc(1.85 * var(--side-x)); }
-
-@media (prefers-reduced-motion: reduce) {
-  .product-slide { transition: none; }
-}
+.product-slide[data-position="offstage-left"] { --x: calc(-1 * var(--offstage-x)); }
+.product-slide[data-position="offstage-right"] { --x: var(--offstage-x); }
 
 .product-slide:not([inert])::after {
   /* Limit pointer targeting to the silhouette where slides overlap. */
@@ -242,6 +236,7 @@ button:not(.product-slide):active { opacity: .68; }
     /* At rest, only the outer 13% of each neighboring sleeve is inside the stage. */
     --side-x: calc(.683 * var(--frame));
     --side-scale: .56;
+    --offstage-x: calc(1.85 * var(--side-x));
     width: var(--frame);
     max-width: 100%;
     margin-inline: auto;

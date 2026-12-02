@@ -4,22 +4,23 @@ import type { Product } from "../data/products";
 export type SlidePosition = "offstage-left" | "previous" | "active" | "next" | "offstage-right";
 
 export function ProductSlide({
-  product, position, preload, onActivate,
+  product, position, offset, onActivate,
 }: {
   product: Product;
   position: SlidePosition;
-  preload: boolean;
+  offset: number;
   onActivate: () => void;
 }) {
   const active = position === "active";
   const visible = position === "previous" || active || position === "next";
-  const loadImage = visible || preload;
+  const loadImage = Math.abs(offset) <= 2;
 
   return (
     <button
       className="product-slide"
       type="button"
       data-position={position}
+      data-offset={offset}
       data-product={product.slug}
       aria-label={active ? `Открыть футболку ${product.title}` : `Показать футболку ${product.title}`}
       aria-current={active ? "true" : undefined}
@@ -28,10 +29,11 @@ export function ProductSlide({
       onClick={onActivate}
     >
       <img
-        srcSet={loadImage ? `${product.smallImage} 640w, ${product.image} 1280w, ${product.largeImage} 1920w` : undefined}
+        srcSet={`${product.smallImage} 640w, ${product.image} 1280w, ${product.largeImage} 1920w`}
         // Use the central size in every position so an incoming shirt keeps its decoded source.
         sizes="(max-width: 800px) min(88vw, 458px), min(34vw, 60svh)"
-        src={loadImage ? product.image : undefined}
+        src={product.image}
+        loading={loadImage ? "eager" : "lazy"}
         width={1280}
         height={1379}
         alt=""
