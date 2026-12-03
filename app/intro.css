@@ -1,0 +1,88 @@
+@media (prefers-reduced-motion: no-preference) {
+  .signature[data-hero-intro] {
+    --intro-ease: cubic-bezier(.22, 1, .36, 1);
+    --intro-logo-time: 350ms;
+    --intro-center-delay: 170ms;
+    --intro-center-time: 545ms;
+    --intro-center-travel: 34px;
+    --intro-side-delay: 225ms;
+    --intro-side-time: 535ms;
+    --intro-side-travel: 18px;
+    --intro-controls-delay: 510ms;
+    --intro-controls-time: 320ms;
+    --intro-cta-delay: 590ms;
+    --intro-cta-time: 380ms;
+  }
+
+  .signature[data-hero-intro] :is(.header, .hero-logo) {
+    animation: ego-intro-rise var(--intro-logo-time) var(--intro-ease) both;
+  }
+
+  .signature[data-hero-intro] .hero-logo { --intro-rise: 8px; }
+
+  .signature[data-hero-intro] :is(.carousel-controls, .hero-footer h1) {
+    animation: ego-intro-rise var(--intro-controls-time) var(--intro-ease) var(--intro-controls-delay) both;
+  }
+
+  .signature[data-hero-intro] .collection-cta {
+    --intro-rise: 8px;
+    animation: ego-intro-rise var(--intro-cta-time) var(--intro-ease) var(--intro-cta-delay) both;
+  }
+
+  /* The button keeps the carousel pose. Only the image inside it moves on arrival. */
+  .signature[data-hero-intro] .product-slide[data-position="active"] img {
+    --intro-shirt-y: var(--intro-center-travel);
+    animation:
+      ego-intro-shirt var(--intro-center-time) var(--intro-ease) var(--intro-center-delay) both,
+      ego-intro-reveal 260ms var(--intro-ease) var(--intro-center-delay) backwards;
+  }
+
+  .signature[data-hero-intro] .product-slide[data-position="previous"] { --intro-side-sign: -1; }
+  .signature[data-hero-intro] .product-slide[data-position="next"] { --intro-side-sign: 1; }
+
+  .signature[data-hero-intro] .product-slide:is([data-position="previous"], [data-position="next"]) img {
+    --intro-shirt-x: calc(var(--intro-side-sign) * var(--intro-side-travel));
+    --intro-shirt-y: 10px;
+    animation:
+      ego-intro-shirt var(--intro-side-time) var(--intro-ease) var(--intro-side-delay) both,
+      ego-intro-reveal 250ms var(--intro-ease) var(--intro-side-delay) backwards;
+  }
+
+  @media (max-width: 800px) {
+    .signature[data-hero-intro] {
+      --intro-logo-time: 320ms;
+      --intro-center-delay: 150ms;
+      --intro-center-time: 505ms;
+      --intro-center-travel: 28px;
+      --intro-side-delay: 205ms;
+      --intro-side-time: 495ms;
+      --intro-side-travel: clamp(42px, 12vw, 68px);
+      --intro-controls-delay: 435ms;
+      --intro-controls-time: 275ms;
+      --intro-cta-delay: 510ms;
+      --intro-cta-time: 340ms;
+    }
+
+    .signature[data-hero-intro] .product-slide:is([data-position="previous"], [data-position="next"]) img {
+      --intro-shirt-y: 0px;
+      /* Only the sleeves enter, straight through the existing viewport edges. */
+      animation: ego-intro-shirt var(--intro-side-time) var(--intro-ease) var(--intro-side-delay) both;
+    }
+  }
+
+  @keyframes ego-intro-rise {
+    from { opacity: 0; translate: 0 var(--intro-rise, 0px); }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  @keyframes ego-intro-shirt {
+    from { transform: translate(var(--intro-shirt-x, 0px), var(--intro-shirt-y)); }
+    to { transform: translate(0, 0); }
+  }
+
+  /* Reveal opaque fabric, including where it passes over the white wordmark. */
+  @keyframes ego-intro-reveal {
+    from { clip-path: inset(100% 0 0); }
+    to { clip-path: inset(0); }
+  }
+}

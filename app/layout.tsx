@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "@fontsource-variable/manrope/wght.css";
 import "./globals.css";
+import "./intro.css";
 
 export const metadata: Metadata = {
   title: "EGO — Counter-Strike Collection",

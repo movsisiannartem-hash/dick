@@ -100,7 +100,7 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
       void Promise.all(run.animations.map((animation) => animation.finished)).then(finish, finish);
     }
 
-    const incoming = scene.slides.find(({ from }) => from.opacity === 0)?.slide.querySelector("img");
+    const incoming = scene.slides.find(({ from }) => from.layer === 0)?.slide.querySelector("img");
     if (advance && incoming && !incoming.complete) {
       // On a slow connection, let the two visible shirts move even if the outer one is still loading.
       const waitLimit = new Promise<void>((resolve) => window.setTimeout(resolve, 150));
@@ -275,24 +275,26 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
         onClickCapture={guardClick}
       >
         <HeroBrandLogo />
-        {products.map((product, index) => {
-          const offset = wrap(index - activeIndex + 4) - 4;
-          const position = positionFor(offset);
-          return (
-            <ProductSlide
-              key={product.id}
-              product={product}
-              position={position}
-              offset={offset}
-              onActivate={() => {
-                if (transition.current || gesture.current?.scenes) return;
-                if (position === "active") onSelect(product);
-                if (position === "previous") step(-1);
-                if (position === "next") step(1);
-              }}
-            />
-          );
-        })}
+        <div className="carousel-products">
+          {products.map((product, index) => {
+            const offset = wrap(index - activeIndex + 4) - 4;
+            const position = positionFor(offset);
+            return (
+              <ProductSlide
+                key={product.id}
+                product={product}
+                position={position}
+                offset={offset}
+                onActivate={() => {
+                  if (transition.current || gesture.current?.scenes) return;
+                  if (position === "active") onSelect(product);
+                  if (position === "previous") step(-1);
+                  if (position === "next") step(1);
+                }}
+              />
+            );
+          })}
+        </div>
       </div>
       <CarouselControls onStep={step} />
       <p className="visually-hidden" aria-live="polite" aria-atomic="true">

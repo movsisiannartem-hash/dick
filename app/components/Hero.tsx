@@ -3,11 +3,13 @@
 import { CollectionCTA } from "./CollectionCTA";
 import { Header } from "./Header";
 import { ProductCarousel } from "./ProductCarousel";
+import { heroIntroScript } from "./heroIntro";
 import { dispatchStorefrontIntent } from "./storefrontIntent";
 
 export function Hero() {
   return (
-    <div className="signature">
+    <div className="signature" suppressHydrationWarning>
+      <script dangerouslySetInnerHTML={{ __html: heroIntroScript }} />
       <Header onAction={dispatchStorefrontIntent} />
       <main className="hero">
         <ProductCarousel onSelect={({ id, slug }) => dispatchStorefrontIntent({ action: "product", id, slug })} />

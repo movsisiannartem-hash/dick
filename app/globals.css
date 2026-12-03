@@ -82,7 +82,10 @@ button:not(.product-slide):active { opacity: .68; }
   --side-y: calc(12.2 * var(--unit));
   --side-x: calc(21.3 * var(--unit) + clamp(27px, 2.2vw, 38px));
   --side-scale: .755;
-  --offstage-x: max(calc(1.85 * var(--side-x)), calc(43 * var(--unit) + 4px));
+  --side-width: calc(var(--shirt-width) * var(--side-scale));
+  --side-edge: calc(var(--side-x) + var(--side-width) / 2 + 1px);
+  /* At the handoff the outer slides overlap the viewport by sleeve width only. */
+  --offstage-x: calc(var(--side-x) + 1.7 * var(--side-width));
   position: relative;
 }
 
@@ -104,6 +107,16 @@ button:not(.product-slide):active { opacity: .68; }
   height: auto;
   transform: translateX(-50%);
   pointer-events: none;
+}
+
+.carousel-products {
+  position: absolute;
+  inset: 0;
+  margin-inline: auto;
+  width: min(100%, calc(2 * var(--side-edge)));
+  overflow: hidden;
+  overflow: clip;
+  isolation: isolate;
 }
 
 .product-slide {
@@ -149,7 +162,7 @@ button:not(.product-slide):active { opacity: .68; }
 .carousel-controls {
   position: absolute;
   z-index: 3;
-  inset-inline: max(22px, calc(50% - 39.8 * var(--unit)));
+  inset-inline: min(max(22px, calc(50% - 39.8 * var(--unit))), max(0px, calc(50% - var(--side-edge) - 40px)));
   top: calc(23 * var(--unit));
   transform: translateY(-50%);
   display: flex;
@@ -244,6 +257,7 @@ button:not(.product-slide):active { opacity: .68; }
 
   .carousel-stage { height: calc(1.109 * var(--frame)); }
   .hero-logo { top: 0; width: 92%; }
+  .carousel-products { width: 100%; }
 
   .carousel-controls {
     position: static;
