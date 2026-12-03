@@ -34,7 +34,7 @@
     --intro-shirt-y: var(--intro-center-travel);
     animation:
       ego-intro-shirt var(--intro-center-time) var(--intro-ease) var(--intro-center-delay) both,
-      ego-intro-reveal 260ms var(--intro-ease) var(--intro-center-delay) backwards;
+      ego-intro-reveal 285ms cubic-bezier(.36, .16, .47, 1) var(--intro-center-delay) backwards;
   }
 
   .signature[data-hero-intro] .product-slide[data-position="previous"] { --intro-side-sign: -1; }

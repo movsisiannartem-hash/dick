@@ -1,6 +1,18 @@
+export const storefrontRoutes = {
+  catalog: "/catalog",
+  collections: "/collections",
+} as const;
+
+export const primaryNavigation = [
+  { title: "Каталог", action: "catalog" },
+  { title: "Коллекции", action: "collections" },
+  { title: "О бренде", action: "about" },
+] as const;
+
 export type StorefrontIntent =
   | { action: "product"; id: string; slug: string }
-  | { action: "catalog" | "collections" | "about" | "search" | "account" | "cart" | "menu" | "current-collection" };
+  | { action: "catalog" | "collections"; route?: (typeof storefrontRoutes)[keyof typeof storefrontRoutes] }
+  | { action: "about" | "search" | "account" | "contacts" | "cart" | "current-collection" };
 
 export type StorefrontAction = (intent: StorefrontIntent) => void;
 

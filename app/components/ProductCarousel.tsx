@@ -6,14 +6,14 @@ import type { Product } from "../data/products";
 import { CarouselControls } from "./CarouselControls";
 import { HeroBrandLogo } from "./HeroBrandLogo";
 import { ProductSlide, type SlidePosition } from "./ProductSlide";
-import { clearScrub, play, readScenes, scrub, type Direction } from "./carouselMotion";
+import { clearScrub, play, readProgress, readScenes, scrub, type Direction } from "./carouselMotion";
 
 type Scenes = ReturnType<typeof readScenes>;
 type Transition = {
   scenes: Scenes;
   direction: Direction;
+  advance: boolean;
   animations: Animation[];
-  progress: () => number;
 };
 
 type PointerSample = { x: number; time: number };
@@ -50,7 +50,7 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
   const gesture = useRef<Gesture | null>(null);
   const pendingFrame = useRef(0);
   const suppressClick = useRef(false);
-  const queue = useRef<Direction[]>([]);
+  const pending = useRef<Direction | null>(null);
   const transition = useRef<Transition | null>(null);
 
   useEffect(() => () => {
@@ -58,7 +58,7 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
     pendingFrame.current = 0;
     for (const animation of transition.current?.animations ?? []) animation.cancel();
     transition.current = null;
-    queue.current = [];
+    pending.current = null;
   }, []);
 
   function commit(direction: Direction) {
@@ -68,7 +68,7 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
   function settle(scenes: Scenes, direction: Direction, progress: number, advance: boolean) {
     const scene = scenes[direction];
     const end = advance ? 1 : 0;
-    const run: Transition = { scenes, direction, animations: [], progress: () => progress };
+    const run: Transition = { scenes, direction, advance, animations: [] };
     transition.current = run;
 
     function finish() {
@@ -78,8 +78,9 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
       for (const animation of run.animations) animation.cancel();
       clearScrub(scene);
       transition.current = null;
-      const next = queue.current.shift();
-      if (next !== undefined) step(next);
+      const next = pending.current;
+      pending.current = null;
+      if (next !== null) step(next);
     }
 
     if (reducedMotion() || progress === end) {
@@ -87,32 +88,36 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
       return;
     }
 
-    function animate() {
-      if (transition.current !== run) return;
-      if (reducedMotion()) {
-        finish();
-        return;
-      }
-      const base = scene.mobile ? 450 : 600;
-      const duration = Math.max(150, base * Math.abs(end - progress));
-      Object.assign(run, play(scene, progress, end, duration));
-      clearScrub(scene, scene.mobile);
-      void Promise.all(run.animations.map((animation) => animation.finished)).then(finish, finish);
-    }
+    const base = scene.mobile ? 420 : 480;
+    const duration = Math.max(100, base * Math.abs(end - progress));
+    run.animations = play(scene, progress, end, duration);
+    void Promise.all(run.animations.map((animation) => animation.finished)).then(finish, finish);
+  }
 
-    const incoming = scene.slides.find(({ from }) => from.layer === 0)?.slide.querySelector("img");
-    if (advance && incoming && !incoming.complete) {
-      // On a slow connection, let the two visible shirts move even if the outer one is still loading.
-      const waitLimit = new Promise<void>((resolve) => window.setTimeout(resolve, 150));
-      void Promise.race([incoming.decode(), waitLimit]).then(animate, animate);
-    } else {
-      animate();
-    }
+  function takeOver(run: Transition) {
+    const scene = run.scenes[run.direction];
+    // Sample the painted transform before replacing the compositor effects.
+    const progress = readProgress(scene);
+    pending.current = null;
+    transition.current = null;
+    scrub(scene, progress);
+    for (const animation of run.animations) animation.cancel();
+    return progress;
   }
 
   function step(direction: Direction) {
-    if (transition.current || gesture.current?.scenes) {
-      queue.current.push(direction);
+    if (gesture.current?.scenes) {
+      pending.current = direction;
+      return;
+    }
+    const run = transition.current;
+    if (run) {
+      const moving = run.advance ? run.direction : -run.direction;
+      if (moving === direction) {
+        pending.current = direction;
+      } else {
+        settle(run.scenes, run.direction, takeOver(run), !run.advance);
+      }
       return;
     }
     if (!stage.current) return;
@@ -167,15 +172,12 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
       const running = transition.current;
       if (running) {
         // Use the current eased position, then give the same four nodes to the finger.
-        const progress = running.progress();
+        const progress = takeOver(running);
         drag.scenes = running.scenes;
         drag.position = running.direction * progress;
         drag.drawnDirection = running.direction;
         drag.interrupted = true;
         drag.previousX = event.clientX;
-        transition.current = null;
-        scrub(drag.scenes[running.direction], progress);
-        for (const animation of running.animations) animation.cancel();
       } else {
         drag.scenes = readScenes(event.currentTarget);
       }

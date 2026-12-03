@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "@fontsource-variable/manrope/wght.css";
 import "./globals.css";
 import "./intro.css";
+import "./mobile-navigation.css";
 
 export const metadata: Metadata = {
   title: "EGO — Counter-Strike Collection",
