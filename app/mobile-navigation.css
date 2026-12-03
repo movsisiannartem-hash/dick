@@ -38,6 +38,10 @@ body[data-mobile-nav-locked] .mobile-menu svg { visibility: hidden; }
   block-size: 28px;
 }
 
+.mobile-nav[data-pointer-focus] .mobile-nav-toggle:focus {
+  outline: none;
+}
+
 .mobile-nav-toggle line { transition: transform 230ms var(--mobile-nav-ease), opacity 150ms ease; }
 .mobile-nav-toggle line:first-child { transform-origin: 128px 64px; }
 .mobile-nav-toggle line:last-child { transform-origin: 128px 192px; }

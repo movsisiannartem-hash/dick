@@ -1,6 +1,6 @@
 import { EnvelopeSimpleIcon, ListIcon, UserIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, MouseEvent } from "react";
 import { HeroBrandLogo } from "./HeroBrandLogo";
 import { primaryNavigation, storefrontRoutes } from "./storefrontIntent";
 import type { StorefrontAction } from "./storefrontIntent";
@@ -77,10 +77,12 @@ export function MobileNavigation({ onAction }: { onAction: StorefrontAction }) {
     };
   }, [finishClose]);
 
-  function openMenu() {
+  function openMenu(event: MouseEvent<HTMLButtonElement>) {
     const modal = dialog.current;
     if (!modal || !window.matchMedia(mobileWidth).matches) return;
     if (!modal.open) {
+      // Safari can show focus-visible on the dialog's first button after a tap.
+      modal.toggleAttribute("data-pointer-focus", event.detail > 0);
       unlockPage.current = lockPage();
       modal.showModal();
       // Establish the offscreen pose before switching on the transition.
@@ -106,6 +108,7 @@ export function MobileNavigation({ onAction }: { onAction: StorefrontAction }) {
 
   function wrapFocus(event: KeyboardEvent<HTMLDialogElement>) {
     if (event.key !== "Tab") return;
+    event.currentTarget.removeAttribute("data-pointer-focus");
     if (!isOpen) {
       event.preventDefault();
       return;
@@ -129,7 +132,9 @@ export function MobileNavigation({ onAction }: { onAction: StorefrontAction }) {
         <ListIcon weight="light" aria-hidden="true" />
       </button>
       <dialog ref={dialog} id="ego-mobile-navigation" className="mobile-nav" aria-label="Меню EGO"
-        data-open={isOpen} onKeyDown={wrapFocus} onCancel={(event) => {
+        data-open={isOpen} onKeyDown={wrapFocus}
+        onPointerDown={(event) => event.currentTarget.setAttribute("data-pointer-focus", "")}
+        onCancel={(event) => {
           event.preventDefault();
           closeMenu();
         }}>
