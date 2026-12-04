@@ -2,7 +2,7 @@ import { UserIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { HeroBrandLogo } from "./HeroBrandLogo";
-import { isSameTabClick, scrollToCatalog } from "./storefrontScroll";
+import { isSameTabClick, scrollToCatalogAfterMenu } from "./storefrontScroll";
 import { primaryNavigation, storefrontRoutes } from "./storefrontIntent";
 import type { StorefrontAction, StorefrontIntent } from "./storefrontIntent";
 
@@ -52,8 +52,7 @@ export function StorefrontNavigation({ onAction }: { onAction: StorefrontAction 
     unlockPage.current = null;
     if (scrollAfterClose.current) {
       scrollAfterClose.current = false;
-      // Let the browser settle the dialog's focus and restored scroll position first.
-      requestAnimationFrame(() => requestAnimationFrame(scrollToCatalog));
+      scrollToCatalogAfterMenu();
     } else {
       trigger.current?.focus({ preventScroll: true });
     }

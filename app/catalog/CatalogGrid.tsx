@@ -4,9 +4,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { Product } from "../data/products";
 
-const sizes = [
+const blackSizes = [
   "(width < 720px) min(clamp(230px, calc(446px - 30vw), 290px), calc(.74 * (100vw - 2 * clamp(20px, 5.75vw, 28px))))",
   "clamp(230px, 19.5vw, 280px)",
+].join(", ");
+
+const whiteSizes = [
+  "(width < 720px) calc(min(clamp(230px, calc(446px - 30vw), 290px), calc(.74 * (100vw - 2 * clamp(20px, 5.75vw, 28px)))) * 1.12)",
+  "calc(clamp(230px, 19.5vw, 280px) * 1.12)",
 ].join(", ");
 
 const priceFormat = new Intl.NumberFormat("ru-RU", {
@@ -18,6 +23,7 @@ const priceFormat = new Intl.NumberFormat("ru-RU", {
 export function CatalogGrid({ products, carouselReady }: { products: readonly Product[]; carouselReady: boolean }) {
   const grid = useRef<HTMLUListElement>(null);
   const [visibleImages, setVisibleImages] = useState<ReadonlySet<string>>(() => new Set());
+  const [imageSizes, setImageSizes] = useState(whiteSizes);
   const [frontReady, setFrontReady] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [hasScrolled, setHasScrolled] = useState(false);
@@ -38,6 +44,7 @@ export function CatalogGrid({ products, carouselReady }: { products: readonly Pr
 
   useEffect(() => {
     if (!canLoadImages) return;
+    if (grid.current?.closest('[data-catalog-theme="black"]')) setImageSizes(blackSizes);
     const photos = grid.current?.querySelectorAll<HTMLElement>("[data-catalog-image]");
     if (!photos?.length) return;
     if (!("IntersectionObserver" in window)) {
@@ -155,7 +162,7 @@ export function CatalogGrid({ products, carouselReady }: { products: readonly Pr
             className="catalog-back"
             src={product.image}
             srcSet={`${product.smallImage} 640w, ${product.mediumImage} 960w, ${product.image} 1280w, ${product.largeImage} 1920w`}
-            sizes={sizes}
+            sizes={imageSizes}
             width={1280}
             height={1379}
             decoding="async"

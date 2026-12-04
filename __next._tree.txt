@@ -1,4 +1,4 @@
-:HL["/dick/_next/static/css/9159c770d501ff76.css","style"]
-:HL["/dick/_next/static/css/4f29d9464d00ebde.css","style"]
+:HL["/dick/_next/static/css/dc38a7a5f8feaee4.css","style"]
+:HL["/dick/_next/static/css/ed44d83d89d7ee66.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"GnzTKE1-95Pq7VzZDao2t","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"BQVB1BIMmeQrMu0KUMVaq","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

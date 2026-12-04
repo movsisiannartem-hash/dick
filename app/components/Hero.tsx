@@ -10,13 +10,19 @@ import { ProductCarousel } from "./ProductCarousel";
 import { heroIntroScript } from "./heroIntro";
 import { dispatchStorefrontIntent } from "./storefrontIntent";
 
+const catalogThemeScript = `
+if (new URLSearchParams(location.search).get("catalog") === "black") {
+  document.currentScript.parentElement.dataset.catalogTheme = "black";
+}
+`;
+
 export function Hero() {
   const [carouselReady, setCarouselReady] = useState(false);
   const markCarouselReady = useCallback(() => setCarouselReady(true), []);
 
   return (
     <div className="signature" suppressHydrationWarning>
-      <script dangerouslySetInnerHTML={{ __html: heroIntroScript }} />
+      <script dangerouslySetInnerHTML={{ __html: catalogThemeScript + heroIntroScript }} />
       <Header onAction={dispatchStorefrontIntent} />
       <main>
         <section className="hero" aria-labelledby="signature-title">

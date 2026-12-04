@@ -58,6 +58,16 @@ button:not(.product-slide):active { opacity: .68; }
   background: var(--background);
 }
 
+.signature:not([data-catalog-theme="black"]) .header[data-catalog-visible="true"] {
+  --header-hover-color: #555;
+  background: #fff;
+  color: #000;
+}
+
+.signature:not([data-catalog-theme="black"]) .header[data-catalog-visible="true"] .header-wordmark {
+  filter: brightness(0);
+}
+
 .header-home {
   position: absolute;
   inset-inline-start: 50%;
@@ -268,10 +278,12 @@ button:not(.product-slide):active { opacity: .68; }
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .header-tools button:hover, .carousel-controls button:hover { color: #b5b5b5; }
+  .header-tools button:hover, .carousel-controls button:hover { color: var(--header-hover-color, #b5b5b5); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .header { transition: background-color 300ms var(--ease-out), color 300ms var(--ease-out); }
+  .header-wordmark { transition: filter 300ms var(--ease-out); }
   .header-tools button, .carousel-controls button { transition: color var(--feedback-time) ease-out; }
   .header-home { transition: opacity 240ms var(--ease-out); }
   .collection-cta svg { transition: transform var(--feedback-time) var(--ease-out); }

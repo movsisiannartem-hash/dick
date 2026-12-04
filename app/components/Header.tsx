@@ -44,7 +44,7 @@ export function Header({ onAction = dispatchStorefrontIntent }: { onAction?: Sto
   }, []);
 
   return (
-    <header ref={header} className="header">
+    <header ref={header} className="header" data-catalog-visible={showWordmark}>
       <StorefrontNavigation onAction={onAction} />
       <a className="header-home" href="#top" inert={!showWordmark} data-visible={showWordmark}
         aria-label="EGO — в начало страницы" onClick={(event) => {
