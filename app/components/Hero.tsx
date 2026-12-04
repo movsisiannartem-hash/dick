@@ -15,7 +15,7 @@ export function Hero() {
         <ProductCarousel onSelect={({ id, slug }) => dispatchStorefrontIntent({ action: "product", id, slug })} />
         <div className="hero-footer">
           <h1 lang="en">Counter-Strike Collection</h1>
-          <CollectionCTA onClick={() => dispatchStorefrontIntent({ action: "current-collection" })} />
+          <CollectionCTA />
         </div>
       </main>
     </div>

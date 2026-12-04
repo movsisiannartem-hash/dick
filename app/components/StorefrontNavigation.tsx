@@ -1,7 +1,8 @@
-import { EnvelopeSimpleIcon, UserIcon } from "@phosphor-icons/react";
+import { UserIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { HeroBrandLogo } from "./HeroBrandLogo";
+import { StorefrontLink } from "./StorefrontSession";
 import { primaryNavigation, storefrontRoutes } from "./storefrontIntent";
 import type { StorefrontAction, StorefrontIntent } from "./storefrontIntent";
 
@@ -33,9 +34,9 @@ function lockPage() {
   };
 }
 
-type NavigationAction = (typeof primaryNavigation)[number]["action"] | "account" | "contacts" | "privacy";
+type NavigationAction = Exclude<(typeof primaryNavigation)[number]["action"], "catalog"> | "account" | "privacy";
 
-export function StorefrontNavigation({ onAction }: { onAction: StorefrontAction }) {
+export function StorefrontNavigation({ onAction, catalogOnly = false }: { onAction: StorefrontAction; catalogOnly?: boolean }) {
   const [isOpen, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -44,11 +45,11 @@ export function StorefrontNavigation({ onAction }: { onAction: StorefrontAction 
   const unlockPage = useRef<ReturnType<typeof lockPage> | null>(null);
   const pressedOutside = useRef(false);
 
-  const finishClose = useCallback(() => {
+  const finishClose = useCallback((restoreFocus = true) => {
     dialog.current?.close();
     unlockPage.current?.();
     unlockPage.current = null;
-    trigger.current?.focus({ preventScroll: true });
+    if (restoreFocus) trigger.current?.focus({ preventScroll: true });
   }, []);
 
   useLayoutEffect(() => {
@@ -90,9 +91,14 @@ export function StorefrontNavigation({ onAction }: { onAction: StorefrontAction 
     setOpen(false);
   }
 
+  function closeForNavigation() {
+    setOpen(false);
+    finishClose(false);
+  }
+
   function navigate(action: NavigationAction) {
     closeMenu();
-    const intent: StorefrontIntent = action === "catalog" || action === "collections" || action === "privacy"
+    const intent: StorefrontIntent = action === "privacy"
       ? { action, route: storefrontRoutes[action] }
       : { action };
     onAction(intent);
@@ -106,7 +112,7 @@ export function StorefrontNavigation({ onAction }: { onAction: StorefrontAction 
       return;
     }
     const first = toggle.current;
-    const last = event.currentTarget.querySelector<HTMLButtonElement>(".storefront-nav-privacy");
+    const last = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(".storefront-nav-panel a[href], .storefront-nav-panel button:not(:disabled)")).at(-1);
     if (event.shiftKey && document.activeElement === first) {
       event.preventDefault();
       last?.focus();
@@ -149,20 +155,20 @@ export function StorefrontNavigation({ onAction }: { onAction: StorefrontAction 
           </div>
           <div className="storefront-nav-body">
             <nav className="storefront-nav-primary" aria-label="Основная навигация">
-              {primaryNavigation.map(({ title, action }) => (
-                <button key={action} type="button" onClick={() => navigate(action)}>{title}</button>
+              {primaryNavigation.map(({ title, action }) => action === "catalog" ? (
+                <StorefrontLink key={action} href={storefrontRoutes.catalog} prefetch={false} beforeNavigation={closeForNavigation}>
+                  {title}
+                </StorefrontLink>
+              ) : (
+                <button key={action} type="button" disabled={catalogOnly} onClick={() => navigate(action)}>{title}</button>
               ))}
             </nav>
             <nav className="storefront-nav-secondary" aria-label="Дополнительная навигация">
-              <button type="button" onClick={() => navigate("account")}>
+              <button type="button" disabled={catalogOnly} onClick={() => navigate("account")}>
                 <UserIcon size={24} weight="light" aria-hidden="true" />
                 Личный кабинет
               </button>
-              <button type="button" onClick={() => navigate("contacts")}>
-                <EnvelopeSimpleIcon size={24} weight="light" aria-hidden="true" />
-                Контакты
-              </button>
-              <button className="storefront-nav-privacy" type="button" onClick={() => navigate("privacy")}>
+              <button className="storefront-nav-privacy" type="button" disabled={catalogOnly} onClick={() => navigate("privacy")}>
                 Политика конфиденциальности
               </button>
             </nav>

@@ -1,10 +1,13 @@
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
 
-export function CollectionCTA({ onClick }: { onClick: () => void }) {
+import { StorefrontLink } from "./StorefrontSession";
+import { storefrontRoutes } from "./storefrontIntent";
+
+export function CollectionCTA() {
   return (
-    <button className="collection-cta" type="button" onClick={onClick}>
+    <StorefrontLink className="collection-cta" href={storefrontRoutes.catalog} prefetch={false}>
       Вся коллекция
       <ArrowUpRightIcon weight="light" aria-hidden="true" />
-    </button>
+    </StorefrontLink>
   );
 }

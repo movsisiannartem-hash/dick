@@ -106,14 +106,14 @@ body[data-nav-locked] .menu-trigger .menu-icon { visibility: hidden; }
   gap: clamp(20px, 5.5vw, 28px);
 }
 
-.storefront-nav-primary button,
+.storefront-nav-primary :is(button, a),
 .storefront-nav-secondary button {
   min-block-size: 44px;
   text-align: start;
   text-transform: uppercase;
 }
 
-.storefront-nav-primary button {
+.storefront-nav-primary :is(button, a) {
   font-size: clamp(2rem, 8.75vw, 2.375rem);
   font-weight: 580;
   line-height: 1.16;
@@ -126,10 +126,19 @@ body[data-nav-locked] .menu-trigger .menu-icon { visibility: hidden; }
     color var(--feedback-time) ease-out;
 }
 
-.storefront-nav-primary button:nth-child(2) { --item-delay: 35ms; }
-.storefront-nav-primary button:nth-child(3) { --item-delay: 70ms; }
+.storefront-nav-primary a {
+  display: flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
 
-.storefront-nav[data-open="true"] .storefront-nav-primary button {
+.storefront-nav-primary a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.storefront-nav-primary :is(button, a):nth-child(2) { --item-delay: 35ms; }
+.storefront-nav-primary :is(button, a):nth-child(3) { --item-delay: 70ms; }
+
+.storefront-nav[data-open="true"] .storefront-nav-primary :is(button, a) {
   opacity: 1;
   transform: none;
   --item-entrance: calc(60ms + var(--item-delay, 0ms));
@@ -158,7 +167,7 @@ body[data-nav-locked] .menu-trigger .menu-icon { visibility: hidden; }
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .storefront-nav-primary button:hover,
+  .storefront-nav-primary :is(button, a):hover,
   .storefront-nav-secondary button:hover { color: #b5b5b5; }
   .storefront-nav-secondary .storefront-nav-privacy:hover { color: #ddd; }
 }
@@ -182,13 +191,13 @@ body[data-nav-locked] .menu-trigger .menu-icon { visibility: hidden; }
     padding-inline: calc(var(--header-start) + 8px) var(--nav-padding);
   }
 
-  .storefront-nav-primary button { font-size: clamp(2rem, 2.5vw, 2.5rem); }
+  .storefront-nav-primary :is(button, a) { font-size: clamp(2rem, 2.5vw, 2.5rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .storefront-nav-panel,
   .storefront-nav::backdrop,
-  .storefront-nav-primary button,
+  .storefront-nav-primary :is(button, a),
   .storefront-nav-secondary button,
   .menu-icon-upper,
   .menu-icon-lower,

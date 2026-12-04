@@ -207,6 +207,9 @@ button:not(.product-slide):active { opacity: .68; }
   place-items: center;
   background: var(--paper);
   color: #000;
+  text-decoration: none;
+  touch-action: manipulation;
+  user-select: none;
   width: clamp(245px, calc(21.3 * var(--unit)), 480px);
   min-height: clamp(46px, calc(3.62 * var(--unit)), 72px);
   border-radius: 2px;
@@ -217,7 +220,8 @@ button:not(.product-slide):active { opacity: .68; }
   font-weight: 600;
 }
 
-.collection-cta:focus-visible { outline-color: #fff; }
+.collection-cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.collection-cta:active { opacity: .68; }
 
 .collection-cta svg {
   position: absolute;
@@ -406,5 +410,40 @@ button:not(.product-slide):active { opacity: .68; }
   .product-slide[data-hover-mode="scale"][data-product-hover] .product-visual {
     transform: scale(1.015);
     transition-duration: 280ms;
+  }
+}
+
+.header--with-logo { position: relative; }
+
+.header-home {
+  position: absolute;
+  inset-inline-start: 50%;
+  min-block-size: 44px;
+  display: grid;
+  place-items: center;
+  transform: translateX(-50%);
+}
+
+.header-wordmark {
+  display: block;
+  inline-size: clamp(56px, 6vw, 84px);
+  block-size: auto;
+}
+
+.header button:disabled { cursor: default; }
+.header-home:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .header { view-transition-name: storefront-header; }
+  ::view-transition-group(root) { animation-duration: 410ms; }
+  ::view-transition-old(root) { animation: storefront-fade 260ms ease both reverse; }
+  ::view-transition-new(root) { animation: storefront-fade 410ms var(--ease-out) both; }
+  ::view-transition-group(storefront-header),
+  ::view-transition-new(storefront-header) { animation: none; }
+  ::view-transition-old(storefront-header) { display: none; }
+
+  @keyframes storefront-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 }
