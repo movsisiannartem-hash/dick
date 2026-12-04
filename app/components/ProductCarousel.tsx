@@ -6,6 +6,7 @@ import type { Product } from "../data/products";
 import { CarouselControls } from "./CarouselControls";
 import { HeroBrandLogo } from "./HeroBrandLogo";
 import { ProductSlide, type SlidePosition } from "./ProductSlide";
+import { attachProductHover } from "./productHover";
 import { prepareStepImages, stepImagesReady, warmCarouselImages } from "./carouselImages";
 import { clearScrub, play, readProgress, readScenes, scrub, type Direction } from "./carouselMotion";
 
@@ -53,7 +54,20 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
   const suppressClick = useRef(false);
   const pending = useRef<Direction | null>(null);
   const transition = useRef<Transition | null>(null);
+  const resetProductHover = useRef<() => void>(null);
   const loadingStep = useRef<{ direction: Direction } | null>(null);
+
+  useEffect(() => {
+    const element = stage.current;
+    if (!element) return;
+    const hero = element.closest(".signature");
+    const hover = attachProductHover(element, () =>
+      !gesture.current && !transition.current && !loadingStep.current
+      && !hero?.hasAttribute("data-hero-intro")
+      && !document.body.hasAttribute("data-mobile-nav-locked"));
+    resetProductHover.current = hover.reset;
+    return hover.dispose;
+  }, []);
 
   useEffect(() => {
     if (stage.current) return warmCarouselImages(stage.current);
@@ -113,6 +127,7 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
   }
 
   function step(direction: Direction) {
+    resetProductHover.current?.();
     if (gesture.current?.scenes) {
       pending.current = direction;
       return;
@@ -162,6 +177,7 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
 
   function startDrag(event: PointerEvent<HTMLDivElement>) {
     if (!event.isPrimary || event.button !== 0 || gesture.current) return;
+    resetProductHover.current?.();
     suppressClick.current = transition.current !== null;
     const start = { x: event.clientX, time: event.timeStamp };
     gesture.current = {

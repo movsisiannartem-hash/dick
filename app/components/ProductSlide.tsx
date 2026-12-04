@@ -37,18 +37,20 @@ export function ProductSlide({
       inert={!visible}
       onClick={onActivate}
     >
-      <img
-        sizes={imageSizes}
-        srcSet={initial ? srcSet : undefined}
-        src={initial ? product.image : undefined}
-        data-srcset={initial ? undefined : srcSet}
-        data-src={initial ? undefined : product.image}
-        width={1280}
-        height={1379}
-        alt=""
-        draggable={false}
-        fetchPriority={initial ? "high" : "low"}
-      />
+      <span className="product-visual">
+        <img
+          sizes={imageSizes}
+          srcSet={initial ? srcSet : undefined}
+          src={initial ? product.image : undefined}
+          data-srcset={initial ? undefined : srcSet}
+          data-src={initial ? undefined : product.image}
+          width={1280}
+          height={1379}
+          alt=""
+          draggable={false}
+          fetchPriority={initial ? "high" : "low"}
+        />
+      </span>
     </button>
   );
 }
