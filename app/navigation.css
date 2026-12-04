@@ -194,6 +194,15 @@ body[data-nav-locked] .menu-trigger .menu-icon { visibility: hidden; }
   .storefront-nav-primary :is(button, a) { font-size: clamp(2rem, 2.5vw, 2.5rem); }
 }
 
+@media (max-height: 500px) {
+  .storefront-nav-body {
+    padding-block: 20px max(16px, env(safe-area-inset-bottom));
+  }
+
+  .storefront-nav-primary { gap: 12px; }
+  .storefront-nav-secondary { padding-block-start: 20px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .storefront-nav-panel,
   .storefront-nav::backdrop,

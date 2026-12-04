@@ -2,7 +2,7 @@ import { UserIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { HeroBrandLogo } from "./HeroBrandLogo";
-import { scrollToCatalog } from "./storefrontScroll";
+import { isSameTabClick, scrollToCatalog } from "./storefrontScroll";
 import { primaryNavigation, storefrontRoutes } from "./storefrontIntent";
 import type { StorefrontAction, StorefrontIntent } from "./storefrontIntent";
 
@@ -167,6 +167,7 @@ export function StorefrontNavigation({ onAction }: { onAction: StorefrontAction 
             <nav className="storefront-nav-primary" aria-label="Основная навигация">
               {primaryNavigation.map(({ title, action }) => action === "catalog" ? (
                 <a key={action} href="#catalog" onClick={(event) => {
+                  if (!isSameTabClick(event)) return;
                   event.preventDefault();
                   closeForNavigation();
                 }}>

@@ -6,7 +6,7 @@ import { HeroBrandLogo } from "./HeroBrandLogo";
 import { StorefrontNavigation } from "./StorefrontNavigation";
 import { dispatchStorefrontIntent } from "./storefrontIntent";
 import type { StorefrontAction } from "./storefrontIntent";
-import { scrollToTop } from "./storefrontScroll";
+import { isSameTabClick, scrollToTop } from "./storefrontScroll";
 
 export function Header({ onAction = dispatchStorefrontIntent }: { onAction?: StorefrontAction }) {
   const header = useRef<HTMLElement>(null);
@@ -48,6 +48,7 @@ export function Header({ onAction = dispatchStorefrontIntent }: { onAction?: Sto
       <StorefrontNavigation onAction={onAction} />
       <a className="header-home" href="#top" inert={!showWordmark} data-visible={showWordmark}
         aria-label="EGO — в начало страницы" onClick={(event) => {
+          if (!isSameTabClick(event)) return;
           event.preventDefault();
           scrollToTop();
         }}>
