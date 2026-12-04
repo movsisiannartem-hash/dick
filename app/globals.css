@@ -45,6 +45,9 @@ button:not(.product-slide):active { opacity: .68; }
 }
 
 .header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 5;
   width: 100%;
   min-height: var(--header-height);
   padding-block-start: env(safe-area-inset-top);
@@ -52,7 +55,22 @@ button:not(.product-slide):active { opacity: .68; }
   display: flex;
   align-items: center;
   justify-content: space-between;
+  background: var(--background);
 }
+
+.header-home {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block: env(safe-area-inset-top) 0;
+  display: grid;
+  place-items: center;
+  transform: translateX(-50%);
+  opacity: 0;
+}
+
+.header-home[data-visible="true"] { opacity: 1; }
+.header-home:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.header-wordmark { display: block; width: clamp(56px, 5.2vw, 76px); height: auto; }
 
 .header-tools { display: flex; align-items: center; }
 .header-tools { gap: clamp(4px, .75vw, 16px); }
@@ -70,6 +88,8 @@ button:not(.product-slide):active { opacity: .68; }
 
 .hero {
   width: 100%;
+  margin-block-end: clamp(16px, 2.5vw, 36px);
+  min-block-size: calc(88svh - var(--header-height));
   padding-top: max(0px, calc((100svh - 56.3 * var(--unit)) * .39));
   padding-bottom: max(28px, env(safe-area-inset-bottom));
 }
@@ -245,12 +265,16 @@ button:not(.product-slide):active { opacity: .68; }
 
 @media (hover: hover) and (pointer: fine) {
   .header-tools button:hover, .carousel-controls button:hover { color: #b5b5b5; }
-  .collection-cta:hover { background: #e6e3df; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .header-tools button, .carousel-controls button { transition: color var(--feedback-time) ease-out; }
-  .collection-cta { transition: background-color var(--feedback-time) ease-out; }
+  .header-home { transition: opacity 240ms var(--ease-out); }
+  .collection-cta svg { transition: transform var(--feedback-time) var(--ease-out); }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .collection-cta:hover svg { transform: translateY(calc(-50% + 4px)); }
 }
 
 @media (max-width: 800px) {
@@ -410,40 +434,5 @@ button:not(.product-slide):active { opacity: .68; }
   .product-slide[data-hover-mode="scale"][data-product-hover] .product-visual {
     transform: scale(1.015);
     transition-duration: 280ms;
-  }
-}
-
-.header--with-logo { position: relative; }
-
-.header-home {
-  position: absolute;
-  inset-inline-start: 50%;
-  min-block-size: 44px;
-  display: grid;
-  place-items: center;
-  transform: translateX(-50%);
-}
-
-.header-wordmark {
-  display: block;
-  inline-size: clamp(56px, 6vw, 84px);
-  block-size: auto;
-}
-
-.header button:disabled { cursor: default; }
-.header-home:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .header { view-transition-name: storefront-header; }
-  ::view-transition-group(root) { animation-duration: 410ms; }
-  ::view-transition-old(root) { animation: storefront-fade 260ms ease both reverse; }
-  ::view-transition-new(root) { animation: storefront-fade 410ms var(--ease-out) both; }
-  ::view-transition-group(storefront-header),
-  ::view-transition-new(storefront-header) { animation: none; }
-  ::view-transition-old(storefront-header) { display: none; }
-
-  @keyframes storefront-fade {
-    from { opacity: 0; }
-    to { opacity: 1; }
   }
 }

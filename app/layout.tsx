@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { StorefrontSession } from "./components/StorefrontSession";
 import "@fontsource-variable/manrope/wght.css";
 import "./globals.css";
 import "./intro.css";
@@ -26,7 +25,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ru">
-      <body><StorefrontSession>{children}</StorefrontSession></body>
+      <body>{children}</body>
     </html>
   );
 }

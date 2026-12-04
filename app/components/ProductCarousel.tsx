@@ -1,11 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent, PointerEvent } from "react";
 import { flushSync } from "react-dom";
 import { initialProductIndex, products } from "../data/products";
 import type { Product } from "../data/products";
 import { CarouselControls } from "./CarouselControls";
 import { HeroBrandLogo } from "./HeroBrandLogo";
-import { saveProductSelection, useProductSelection } from "./StorefrontSession";
 import { ProductSlide, type SlidePosition } from "./ProductSlide";
 import { attachProductHover } from "./productHover";
 import { prepareStepImages, stepImagesReady, warmCarouselImages } from "./carouselImages";
@@ -47,21 +46,8 @@ function positionFor(offset: number): SlidePosition {
   return offset < 0 ? "offstage-left" : "offstage-right";
 }
 
-export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => void }) {
-  const rememberedProduct = useProductSelection();
-  const [entryIndex] = useState(() => {
-    const found = products.findIndex((product) => product.id === rememberedProduct?.current);
-    return found < 0 ? initialProductIndex : found;
-  });
-  const [activeIndex, setActiveIndex] = useState(entryIndex);
-
-  useLayoutEffect(() => {
-    if (rememberedProduct) {
-      const { id } = products[activeIndex];
-      rememberedProduct.current = id;
-      saveProductSelection(id);
-    }
-  }, [activeIndex, rememberedProduct]);
+export function ProductCarousel({ onSelect, onReady }: { onSelect: (product: Product) => void; onReady: () => void }) {
+  const [activeIndex, setActiveIndex] = useState(initialProductIndex);
   const stage = useRef<HTMLDivElement>(null);
   const gesture = useRef<Gesture | null>(null);
   const pendingFrame = useRef(0);
@@ -84,8 +70,8 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
   }, []);
 
   useEffect(() => {
-    if (stage.current) return warmCarouselImages(stage.current);
-  }, [activeIndex]);
+    if (stage.current) return warmCarouselImages(stage.current, onReady);
+  }, [activeIndex, onReady]);
 
   useEffect(() => () => {
     cancelAnimationFrame(pendingFrame.current);
@@ -360,7 +346,7 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
                 product={product}
                 position={position}
                 offset={offset}
-                initial={index === entryIndex}
+                initial={index === initialProductIndex}
                 onActivate={() => {
                   if (transition.current || gesture.current?.scenes) return;
                   if (position === "active") onSelect(product);

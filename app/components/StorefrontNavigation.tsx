@@ -2,7 +2,7 @@ import { UserIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { HeroBrandLogo } from "./HeroBrandLogo";
-import { StorefrontLink } from "./StorefrontSession";
+import { scrollToCatalog } from "./storefrontScroll";
 import { primaryNavigation, storefrontRoutes } from "./storefrontIntent";
 import type { StorefrontAction, StorefrontIntent } from "./storefrontIntent";
 
@@ -30,26 +30,33 @@ function lockPage() {
   return () => {
     delete body.dataset.navLocked;
     body.style.removeProperty("--nav-scroll-y");
-    window.scrollTo(scrollX, scrollY);
+    window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" });
   };
 }
 
 type NavigationAction = Exclude<(typeof primaryNavigation)[number]["action"], "catalog"> | "account" | "privacy";
 
-export function StorefrontNavigation({ onAction, catalogOnly = false }: { onAction: StorefrontAction; catalogOnly?: boolean }) {
+export function StorefrontNavigation({ onAction }: { onAction: StorefrontAction }) {
   const [isOpen, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const unlockPage = useRef<ReturnType<typeof lockPage> | null>(null);
+  const scrollAfterClose = useRef(false);
   const pressedOutside = useRef(false);
 
-  const finishClose = useCallback((restoreFocus = true) => {
+  const finishClose = useCallback(() => {
     dialog.current?.close();
     unlockPage.current?.();
     unlockPage.current = null;
-    if (restoreFocus) trigger.current?.focus({ preventScroll: true });
+    if (scrollAfterClose.current) {
+      scrollAfterClose.current = false;
+      // Let the browser settle the dialog's focus and restored scroll position first.
+      requestAnimationFrame(() => requestAnimationFrame(scrollToCatalog));
+    } else {
+      trigger.current?.focus({ preventScroll: true });
+    }
   }, []);
 
   useLayoutEffect(() => {
@@ -92,8 +99,8 @@ export function StorefrontNavigation({ onAction, catalogOnly = false }: { onActi
   }
 
   function closeForNavigation() {
-    setOpen(false);
-    finishClose(false);
+    scrollAfterClose.current = true;
+    closeMenu();
   }
 
   function navigate(action: NavigationAction) {
@@ -146,7 +153,10 @@ export function StorefrontNavigation({ onAction, catalogOnly = false }: { onActi
         }}>
         <button ref={toggle} className="icon-button menu-button menu-toggle" type="button"
           aria-label={isOpen ? "Закрыть меню" : "Открыть меню"}
-          aria-expanded={isOpen} onClick={() => setOpen((open) => !open)}>
+          aria-expanded={isOpen} onClick={() => {
+            if (!isOpen) scrollAfterClose.current = false;
+            setOpen(!isOpen);
+          }}>
           <NavigationIcon />
         </button>
         <div ref={panel} className="storefront-nav-panel" inert={!isOpen}>
@@ -156,19 +166,22 @@ export function StorefrontNavigation({ onAction, catalogOnly = false }: { onActi
           <div className="storefront-nav-body">
             <nav className="storefront-nav-primary" aria-label="Основная навигация">
               {primaryNavigation.map(({ title, action }) => action === "catalog" ? (
-                <StorefrontLink key={action} href={storefrontRoutes.catalog} prefetch={false} beforeNavigation={closeForNavigation}>
+                <a key={action} href="#catalog" onClick={(event) => {
+                  event.preventDefault();
+                  closeForNavigation();
+                }}>
                   {title}
-                </StorefrontLink>
+                </a>
               ) : (
-                <button key={action} type="button" disabled={catalogOnly} onClick={() => navigate(action)}>{title}</button>
+                <button key={action} type="button" onClick={() => navigate(action)}>{title}</button>
               ))}
             </nav>
             <nav className="storefront-nav-secondary" aria-label="Дополнительная навигация">
-              <button type="button" disabled={catalogOnly} onClick={() => navigate("account")}>
+              <button type="button" onClick={() => navigate("account")}>
                 <UserIcon size={24} weight="light" aria-hidden="true" />
                 Личный кабинет
               </button>
-              <button className="storefront-nav-privacy" type="button" disabled={catalogOnly} onClick={() => navigate("privacy")}>
+              <button className="storefront-nav-privacy" type="button" onClick={() => navigate("privacy")}>
                 Политика конфиденциальности
               </button>
             </nav>

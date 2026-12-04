@@ -4,11 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Product } from "../data/products";
 
-const sizes = [
-  "(max-width: 639px) min(460px, calc(100vw - 2 * clamp(20px, 5.75vw, 28px)))",
-  "(max-width: 1099px) min(clamp(320px, calc(864px - 49.5vw), 380px), calc((100vw - 2 * clamp(40px, 4vw, 64px) - clamp(24px, 2.5vw, 40px)) / 2))",
-  "calc((min(100vw, 1536px) - 2 * clamp(40px, 4vw, 64px) - 2 * clamp(24px, 2.5vw, 40px)) / 3)",
-].join(", ");
+const sizes = "(max-width: 639px) min(290px, calc(.74 * (100vw - 2 * clamp(20px, 5.75vw, 28px)))), clamp(200px, 19vw, 268px)";
 
 const priceFormat = new Intl.NumberFormat("ru-RU", {
   style: "currency",
@@ -16,15 +12,29 @@ const priceFormat = new Intl.NumberFormat("ru-RU", {
   maximumFractionDigits: 0,
 });
 
-export function CatalogGrid({ products }: { products: readonly Product[] }) {
+export function CatalogGrid({ products, carouselReady }: { products: readonly Product[]; carouselReady: boolean }) {
   const grid = useRef<HTMLUListElement>(null);
-  const firstBack = useRef<HTMLImageElement>(null);
   const [visibleImages, setVisibleImages] = useState<ReadonlySet<string>>(() => new Set());
   const [frontReady, setFrontReady] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [hasScrolled, setHasScrolled] = useState(false);
   const frontImage = products[0]?.frontImage;
+  const canLoadImages = carouselReady || hasScrolled;
 
   useEffect(() => {
+    if (canLoadImages) return;
+
+    // Let visitors who scroll immediately load the catalog while the hero is still loading.
+    const handleScroll = () => {
+      if (window.scrollY > 0) setHasScrolled(true);
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [canLoadImages]);
+
+  useEffect(() => {
+    if (!canLoadImages) return;
     const photos = grid.current?.querySelectorAll<HTMLElement>("[data-catalog-image]");
     if (!photos?.length) return;
     if (!("IntersectionObserver" in window)) {
@@ -41,64 +51,68 @@ export function CatalogGrid({ products }: { products: readonly Product[] }) {
         observer.unobserve(target);
       }
       if (visible.length) setVisibleImages((previous) => new Set([...previous, ...visible]));
-    }, { rootMargin: "96px 0px" });
+    }, { rootMargin: "0px 0px 16px" });
     photos.forEach((photo) => observer.observe(photo));
     return () => observer.disconnect();
-  }, [products]);
+  }, [products, canLoadImages]);
 
   useEffect(() => {
-    const back = firstBack.current;
-    if (!frontImage || !back) return;
+    const list = grid.current;
+    if (!frontImage || !list) return;
     const source = frontImage;
+    const catalog = list;
 
     const pointer = matchMedia("(hover: hover) and (pointer: fine)");
     const front = new Image();
     front.fetchPriority = "low";
     let disposed = false;
+    let requested = false;
 
     async function prepareFront() {
       if (!pointer.matches) {
         setHoveredId(null);
         return;
       }
-      if (!back?.complete) return;
-      front.src ||= source;
+      if (requested) return;
+      const loaded = Array.from(catalog.querySelectorAll<HTMLImageElement>(".catalog-back"))
+        .some((back) => back.complete && back.naturalWidth > 0);
+      if (!loaded) return;
+      requested = true;
+      front.src = source;
       try {
         await front.decode();
       } catch {
+        requested = false;
         return;
       }
       if (!disposed) setFrontReady(true);
     }
 
-    back.addEventListener("load", prepareFront);
-    back.addEventListener("error", prepareFront);
+    list.addEventListener("load", prepareFront, true);
     pointer.addEventListener("change", prepareFront);
     void prepareFront();
 
     return () => {
       disposed = true;
-      back.removeEventListener("load", prepareFront);
-      back.removeEventListener("error", prepareFront);
+      list.removeEventListener("load", prepareFront, true);
       pointer.removeEventListener("change", prepareFront);
     };
   }, [frontImage]);
 
   return (
     <ul ref={grid} className="catalog-grid" role="list">
-      {products.map((product, index) => {
-        const shouldLoad = index === 0 || visibleImages.has(product.id);
+      {products.map((product) => {
+        const shouldLoad = visibleImages.has(product.id);
         const image = (
           <img
-            ref={index === 0 ? firstBack : undefined}
             className="catalog-back"
             src={product.image}
             srcSet={`${product.smallImage} 640w, ${product.mediumImage} 960w, ${product.image} 1280w, ${product.largeImage} 1920w`}
             sizes={sizes}
             width={1280}
             height={1379}
-            fetchPriority={index === 0 ? "high" : undefined}
             decoding="async"
+            fetchPriority="low"
             alt={`Футболка ${product.title}, вид сзади, принт с ${product.player}`}
             draggable={false}
           />
@@ -112,7 +126,7 @@ export function CatalogGrid({ products }: { products: readonly Product[] }) {
               }}
               onPointerLeave={() => setHoveredId((id) => id === product.id ? null : id)}
             >
-              <div className="catalog-photos" data-catalog-image={index === 0 ? undefined : product.id}
+              <div className="catalog-photos" data-catalog-image={product.id}
                 data-front={frontReady && hoveredId === product.id}>
                 {shouldLoad ? image : <noscript>{image}</noscript>}
                 {shouldLoad && frontReady && (

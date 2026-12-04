@@ -1,5 +1,4 @@
 export const storefrontRoutes = {
-  catalog: "/catalog/",
   privacy: "/privacy",
 } as const;
 

@@ -1,13 +1,15 @@
-import { ArrowUpRightIcon } from "@phosphor-icons/react";
+import { ArrowDownIcon } from "@phosphor-icons/react";
 
-import { StorefrontLink } from "./StorefrontSession";
-import { storefrontRoutes } from "./storefrontIntent";
+import { scrollToCatalog } from "./storefrontScroll";
 
 export function CollectionCTA() {
   return (
-    <StorefrontLink className="collection-cta" href={storefrontRoutes.catalog} prefetch={false}>
+    <a className="collection-cta" href="#catalog" onClick={(event) => {
+      event.preventDefault();
+      scrollToCatalog();
+    }}>
       Вся коллекция
-      <ArrowUpRightIcon weight="light" aria-hidden="true" />
-    </StorefrontLink>
+      <ArrowDownIcon weight="light" aria-hidden="true" />
+    </a>
   );
 }

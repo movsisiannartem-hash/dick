@@ -45,7 +45,7 @@ export async function prepareStepImages(stage: HTMLDivElement, direction: Direct
   return results.every(Boolean);
 }
 
-export function warmCarouselImages(stage: HTMLDivElement) {
+export function warmCarouselImages(stage: HTMLDivElement, onVisibleImagesReady: () => void) {
   const images = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((offset) => imageAt(stage, offset));
   let cancelled = false;
   let timer: ReturnType<typeof setTimeout>;
@@ -63,6 +63,7 @@ export function warmCarouselImages(stage: HTMLDivElement) {
     if (cancelled) return;
     await Promise.all([load(images[3], "auto"), load(images[5], "auto")]);
     if (cancelled) return;
+    onVisibleImagesReady();
     await Promise.all([load(images[2], "low"), load(images[6], "low")]);
     warmLater([3, -3, 4, -4]);
   })();

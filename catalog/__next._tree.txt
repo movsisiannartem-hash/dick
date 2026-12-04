@@ -1,5 +1,0 @@
-:HL["/dick/_next/static/css/91e370b378b09279.css","style"]
-:HL["/dick/_next/static/css/5cc8b7ab8ec06246.css","style"]
-2:[["children",{"s":"__PAGE__","h":160}]]
-1:[["children",{"s":"catalog","h":96,"c":"$Q2"}]]
-0:{"b":"YDxODhPYQGnRg4GzwF66r","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
