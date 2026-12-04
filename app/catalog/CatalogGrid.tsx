@@ -4,7 +4,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { Product } from "../data/products";
 
-const sizes = "(max-width: 639px) min(290px, calc(.74 * (100vw - 2 * clamp(20px, 5.75vw, 28px)))), clamp(200px, 19vw, 268px)";
+const sizes = [
+  "(width < 720px) min(clamp(230px, calc(446px - 30vw), 290px), calc(.74 * (100vw - 2 * clamp(20px, 5.75vw, 28px))))",
+  "clamp(230px, 19.5vw, 280px)",
+].join(", ");
 
 const priceFormat = new Intl.NumberFormat("ru-RU", {
   style: "currency",
