@@ -54,7 +54,7 @@ export const heroIntroScript = `
     hero.querySelectorAll(".product-slide img").forEach(reveal);
   }, options);
   hero.addEventListener("animationend", (event) => {
-    if (event.target.matches(".collection-cta") && event.animationName === "ego-intro-fade") finish();
+    if (event.target.matches(".collection-cta") && event.animationName === "ego-intro-rise") finish();
   }, options);
   hero.dataset.heroIntro = "";
 })();

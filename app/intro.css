@@ -1,16 +1,34 @@
 @media (prefers-reduced-motion: no-preference) {
   .signature[data-hero-intro] {
-    --intro-ease: cubic-bezier(.22, 1, .36, 1);
-    --intro-interface-delay: 485ms;
-    --intro-interface-time: 415ms;
+    --intro-logo-offset: 20px;
+    --intro-logo-time: 520ms;
+    --intro-interface-delay: 450ms;
+    --intro-interface-time: 400ms;
+    --intro-cta-delay: 550ms;
+    --intro-cta-time: 430ms;
   }
 
-  .signature[data-hero-intro] :is(.header, .hero-logo) {
-    animation: ego-intro-fade 350ms var(--intro-ease) both;
+  .signature[data-hero-intro] .header {
+    animation: ego-intro-fade 350ms var(--ease-out) both;
   }
 
-  .signature[data-hero-intro] :is(.carousel-controls, .hero-footer h1, .collection-cta) {
-    animation: ego-intro-fade var(--intro-interface-time) var(--intro-ease) var(--intro-interface-delay) both;
+  .signature[data-hero-intro] .hero-logo {
+    --intro-offset: var(--intro-logo-offset);
+    animation: ego-intro-rise var(--intro-logo-time) var(--ease-out) both;
+  }
+
+  .signature[data-hero-intro] .carousel-controls {
+    animation: ego-intro-fade var(--intro-interface-time) var(--ease-out) var(--intro-interface-delay) both;
+  }
+
+  .signature[data-hero-intro] .hero-footer h1 {
+    --intro-offset: 10px;
+    animation: ego-intro-rise var(--intro-interface-time) var(--ease-out) var(--intro-interface-delay) both;
+  }
+
+  .signature[data-hero-intro] .collection-cta {
+    --intro-offset: 12px;
+    animation: ego-intro-rise var(--intro-cta-time) var(--ease-out) var(--intro-cta-delay) both;
   }
 
   /* Keep the silhouette opaque over the white wordmark while its print develops. */
@@ -18,13 +36,22 @@
 
   @media (max-width: 800px) {
     .signature[data-hero-intro] {
-      --intro-interface-delay: 430ms;
-      --intro-interface-time: 390ms;
+      --intro-logo-offset: 11px;
+      --intro-logo-time: 460ms;
+      --intro-interface-delay: 390ms;
+      --intro-interface-time: 375ms;
+      --intro-cta-delay: 485ms;
+      --intro-cta-time: 385ms;
     }
   }
 
   @keyframes ego-intro-fade {
     from { opacity: 0; }
     to { opacity: 1; }
+  }
+
+  @keyframes ego-intro-rise {
+    from { opacity: 0; translate: 0 var(--intro-offset); }
+    to { opacity: 1; translate: 0 0; }
   }
 }

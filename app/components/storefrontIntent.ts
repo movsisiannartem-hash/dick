@@ -1,6 +1,7 @@
 export const storefrontRoutes = {
   catalog: "/catalog",
   collections: "/collections",
+  privacy: "/privacy",
 } as const;
 
 export const primaryNavigation = [
@@ -11,7 +12,7 @@ export const primaryNavigation = [
 
 export type StorefrontIntent =
   | { action: "product"; id: string; slug: string }
-  | { action: "catalog" | "collections"; route?: (typeof storefrontRoutes)[keyof typeof storefrontRoutes] }
+  | { action: "catalog" | "collections" | "privacy"; route?: (typeof storefrontRoutes)[keyof typeof storefrontRoutes] }
   | { action: "about" | "search" | "account" | "contacts" | "cart" | "current-collection" };
 
 export type StorefrontAction = (intent: StorefrontIntent) => void;

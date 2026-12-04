@@ -64,7 +64,7 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
     const hover = attachProductHover(element, () =>
       !gesture.current && !transition.current && !loadingStep.current
       && !hero?.hasAttribute("data-hero-intro")
-      && !document.body.hasAttribute("data-mobile-nav-locked"));
+      && !document.body.hasAttribute("data-nav-locked"));
     resetProductHover.current = hover.reset;
     return hover.dispose;
   }, []);
