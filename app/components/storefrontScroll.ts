@@ -8,7 +8,11 @@ export function scrollToCatalog() {
 
   if (location.hash !== "#catalog") history.pushState(history.state, "", "#catalog");
   section.focus({ preventScroll: true });
-  section.scrollIntoView({ block: "start", behavior: scrollBehavior() });
+  const headerHeight = document.querySelector<HTMLElement>(".header")?.offsetHeight ?? 0;
+  window.scrollTo({
+    top: window.scrollY + section.getBoundingClientRect().top - headerHeight,
+    behavior: scrollBehavior(),
+  });
 }
 
 export function scrollToTop() {

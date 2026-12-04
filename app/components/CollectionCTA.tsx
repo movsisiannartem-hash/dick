@@ -1,4 +1,4 @@
-import { ArrowDownIcon } from "@phosphor-icons/react";
+import { ArrowUpRightIcon } from "@phosphor-icons/react";
 
 import { scrollToCatalog } from "./storefrontScroll";
 
@@ -9,7 +9,7 @@ export function CollectionCTA() {
       scrollToCatalog();
     }}>
       Вся коллекция
-      <ArrowDownIcon weight="light" aria-hidden="true" />
+      <ArrowUpRightIcon weight="light" aria-hidden="true" />
     </a>
   );
 }

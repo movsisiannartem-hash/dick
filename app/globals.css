@@ -88,13 +88,13 @@ button:not(.product-slide):active { opacity: .68; }
 
 .hero {
   width: 100%;
-  margin-block-end: 8px;
+  margin-block-end: 44px;
   padding-top: max(0px, calc((100svh - 56.3 * var(--unit)) * .39));
   padding-bottom: max(28px, env(safe-area-inset-bottom));
 }
 
 @media (min-width: 720px) {
-  .hero { margin-block-end: clamp(32px, calc(32px + (100vw - 1024px) * .2), 56px); }
+  .hero { margin-block-end: clamp(80px, calc(80px + (100vw - 1024px) * .4), 128px); }
 }
 
 .carousel {
@@ -278,7 +278,7 @@ button:not(.product-slide):active { opacity: .68; }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .collection-cta:hover svg { transform: translateY(calc(-50% + 4px)); }
+  .collection-cta:hover svg { transform: translate(4px, calc(-50% - 4px)); }
 }
 
 @media (max-width: 800px) {

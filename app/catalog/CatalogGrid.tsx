@@ -61,6 +61,50 @@ export function CatalogGrid({ products, carouselReady }: { products: readonly Pr
 
   useEffect(() => {
     const list = grid.current;
+    if (!list || !("IntersectionObserver" in window)) return;
+
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+
+    // Observe the stationary list item. Only its contents move during the reveal.
+    const observer = new IntersectionObserver((entries) => {
+      for (const { intersectionRatio, target } of entries) {
+        if (intersectionRatio < 0.12) continue;
+        (target as HTMLElement).dataset.catalogReveal = motion.matches ? "shown" : "running";
+        observer.unobserve(target);
+      }
+    }, { threshold: 0.12 });
+
+    const cards = list.querySelectorAll<HTMLElement>(".catalog-card:not([data-catalog-reveal])");
+    for (const card of cards) {
+      card.dataset.catalogReveal = "pending";
+      observer.observe(card);
+    }
+
+    const finishReveal = (event: AnimationEvent) => {
+      if (event.animationName !== "catalog-reveal" || !(event.target instanceof HTMLElement)) return;
+      const card = event.target.closest<HTMLElement>(".catalog-card");
+      if (card) card.dataset.catalogReveal = "shown";
+    };
+    const finishRunningReveals = () => {
+      for (const card of cards) {
+        if (card.dataset.catalogReveal === "running") card.dataset.catalogReveal = "shown";
+      }
+    };
+    list.addEventListener("animationend", finishReveal);
+    motion.addEventListener("change", finishRunningReveals);
+    return () => {
+      observer.disconnect();
+      list.removeEventListener("animationend", finishReveal);
+      motion.removeEventListener("change", finishRunningReveals);
+      finishRunningReveals();
+      for (const card of cards) {
+        if (card.dataset.catalogReveal === "pending") delete card.dataset.catalogReveal;
+      }
+    };
+  }, [products]);
+
+  useEffect(() => {
+    const list = grid.current;
     if (!frontImage || !list) return;
     const source = frontImage;
     const catalog = list;

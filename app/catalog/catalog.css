@@ -124,9 +124,35 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .catalog-card[data-catalog-reveal="pending"] > article {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  .catalog-card[data-catalog-reveal="running"] > article {
+    animation: catalog-reveal 500ms var(--ease-out) backwards;
+  }
+
   .catalog-back { transition: opacity 170ms linear 100ms; }
   .catalog-front { transition: opacity 170ms linear; }
 
   .catalog-photos[data-front="true"] .catalog-back { transition-delay: 0s; }
   .catalog-photos[data-front="true"] .catalog-front { transition-delay: 100ms; }
+}
+
+@media (min-width: 720px) and (prefers-reduced-motion: no-preference) {
+  .catalog-card:nth-child(even)[data-catalog-reveal="running"] > article {
+    animation-delay: 120ms;
+  }
+}
+
+@keyframes catalog-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
