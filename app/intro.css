@@ -10,8 +10,8 @@
     --intro-side-travel: 18px;
     --intro-controls-delay: 510ms;
     --intro-controls-time: 320ms;
-    --intro-cta-delay: 590ms;
-    --intro-cta-time: 380ms;
+    --intro-cta-delay: 535ms;
+    --intro-cta-time: 315ms;
   }
 
   .signature[data-hero-intro] :is(.header, .hero-logo) {

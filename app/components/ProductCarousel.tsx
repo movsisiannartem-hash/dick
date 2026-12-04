@@ -6,6 +6,7 @@ import type { Product } from "../data/products";
 import { CarouselControls } from "./CarouselControls";
 import { HeroBrandLogo } from "./HeroBrandLogo";
 import { ProductSlide, type SlidePosition } from "./ProductSlide";
+import { prepareStepImages, stepImagesReady, warmCarouselImages } from "./carouselImages";
 import { clearScrub, play, readProgress, readScenes, scrub, type Direction } from "./carouselMotion";
 
 type Scenes = ReturnType<typeof readScenes>;
@@ -52,6 +53,11 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
   const suppressClick = useRef(false);
   const pending = useRef<Direction | null>(null);
   const transition = useRef<Transition | null>(null);
+  const loadingStep = useRef<{ direction: Direction } | null>(null);
+
+  useEffect(() => {
+    if (stage.current) return warmCarouselImages(stage.current);
+  }, [activeIndex]);
 
   useEffect(() => () => {
     cancelAnimationFrame(pendingFrame.current);
@@ -59,6 +65,7 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
     for (const animation of transition.current?.animations ?? []) animation.cancel();
     transition.current = null;
     pending.current = null;
+    loadingStep.current = null;
   }, []);
 
   function commit(direction: Direction) {
@@ -120,13 +127,26 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
       }
       return;
     }
-    if (!stage.current) return;
+    const element = stage.current;
+    if (!element) return;
     gesture.current = null;
+    if (!stepImagesReady(element, direction)) {
+      if (loadingStep.current?.direction === direction) return;
+      const request = { direction };
+      loadingStep.current = request;
+      void prepareStepImages(element, direction).then((decoded) => {
+        if (loadingStep.current !== request) return;
+        loadingStep.current = null;
+        if (decoded && stepImagesReady(element, direction)) step(direction);
+      });
+      return;
+    }
+    loadingStep.current = null;
     if (reducedMotion()) {
       commit(direction);
       return;
     }
-    settle(readScenes(stage.current), direction, 0, true);
+    settle(readScenes(element), direction, 0, true);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -179,8 +199,15 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
         drag.interrupted = true;
         drag.previousX = event.clientX;
       } else {
+        const direction = dx < 0 ? 1 : -1;
+        if (!stepImagesReady(event.currentTarget, direction)) {
+          suppressClick.current = true;
+          void prepareStepImages(event.currentTarget, direction);
+          return;
+        }
         drag.scenes = readScenes(event.currentTarget);
       }
+      loadingStep.current = null;
       event.currentTarget.setPointerCapture(event.pointerId);
       suppressClick.current = true;
     }
@@ -218,6 +245,14 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
       direction = drag.position < 0 ? -1 : 1;
     }
     drag.direction = direction;
+    if (!stepImagesReady(stageElement, direction)) {
+      // Keep the last complete composition on screen while the next file decodes.
+      if (drag.drawnDirection === direction) clearScrub(scenes[direction]);
+      drag.progress = 0;
+      drag.drawnDirection = undefined;
+      void prepareStepImages(stageElement, direction);
+      return;
+    }
     drag.progress = Math.min(Math.abs(drag.position), 1);
     scrub(scenes[direction], drag.progress);
     drag.drawnDirection = direction;
@@ -227,7 +262,15 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
     const drag = gesture.current;
     if (!drag || drag.id !== event.pointerId) return;
     gesture.current = null;
-    if (!drag.scenes) return;
+    if (!drag.scenes) {
+      const dx = event.clientX - drag.start.x;
+      const dy = event.clientY - drag.y;
+      if (!cancelled && suppressClick.current && Math.abs(dx) >= 44 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        step(dx < 0 ? 1 : -1);
+        suppressClick.current = true;
+      }
+      return;
+    }
 
     cancelAnimationFrame(pendingFrame.current);
     pendingFrame.current = 0;
@@ -287,6 +330,7 @@ export function ProductCarousel({ onSelect }: { onSelect: (product: Product) => 
                 product={product}
                 position={position}
                 offset={offset}
+                initial={index === initialProductIndex}
                 onActivate={() => {
                   if (transition.current || gesture.current?.scenes) return;
                   if (position === "active") onSelect(product);

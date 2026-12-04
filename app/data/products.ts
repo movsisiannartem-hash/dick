@@ -3,6 +3,7 @@ export type Product = Readonly<{
   title: string;
   image: string;
   smallImage: string;
+  mediumImage: string;
   largeImage: string;
   slug: string;
 }>;
@@ -15,6 +16,7 @@ function shirt(id: string, title: string, slug: string): Product {
     title,
     image: `${basePath}/signature/${slug}-1280.webp`,
     smallImage: `${basePath}/signature/${slug}-640.webp`,
+    mediumImage: `${basePath}/signature/${slug}-960.webp`,
     largeImage: `${basePath}/signature/${slug}-1920.webp`,
     slug,
   };
