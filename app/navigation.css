@@ -120,7 +120,10 @@ body[data-nav-locked] .menu-trigger .menu-icon { visibility: hidden; }
   letter-spacing: -.025em;
   opacity: 0;
   transform: translateY(6px);
-  transition: opacity 175ms ease-out, transform 175ms var(--ease-out);
+  transition:
+    opacity 175ms ease-out var(--item-entrance, 0ms),
+    transform 175ms var(--ease-out) var(--item-entrance, 0ms),
+    color var(--feedback-time) ease-out;
 }
 
 .storefront-nav-primary button:nth-child(2) { --item-delay: 35ms; }
@@ -129,7 +132,7 @@ body[data-nav-locked] .menu-trigger .menu-icon { visibility: hidden; }
 .storefront-nav[data-open="true"] .storefront-nav-primary button {
   opacity: 1;
   transform: none;
-  transition-delay: calc(60ms + var(--item-delay, 0ms));
+  --item-entrance: calc(60ms + var(--item-delay, 0ms));
 }
 
 .storefront-nav-secondary {
@@ -144,6 +147,7 @@ body[data-nav-locked] .menu-trigger .menu-icon { visibility: hidden; }
   gap: 14px;
   font-size: clamp(.875rem, 3.8vw, 1rem);
   font-weight: 550;
+  transition: color var(--feedback-time) ease-out;
 }
 
 .storefront-nav-secondary .storefront-nav-privacy {
@@ -151,6 +155,12 @@ body[data-nav-locked] .menu-trigger .menu-icon { visibility: hidden; }
   font-size: .8125rem;
   font-weight: 500;
   text-transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .storefront-nav-primary button:hover,
+  .storefront-nav-secondary button:hover { color: #b5b5b5; }
+  .storefront-nav-secondary .storefront-nav-privacy:hover { color: #ddd; }
 }
 
 @media (min-width: 960px) {
@@ -179,6 +189,7 @@ body[data-nav-locked] .menu-trigger .menu-icon { visibility: hidden; }
   .storefront-nav-panel,
   .storefront-nav::backdrop,
   .storefront-nav-primary button,
+  .storefront-nav-secondary button,
   .menu-icon-upper,
   .menu-icon-lower,
   .menu-icon-lower line { transition: none; }

@@ -5,10 +5,16 @@ import "./globals.css";
 import "./intro.css";
 import "./navigation.css";
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 export const metadata: Metadata = {
-  title: "EGO — Counter-Strike Collection",
-  description: "Коллекция футболок EGO, посвящённая Counter-Strike.",
-  icons: { icon: { url: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/ego-wordmark.svg`, type: "image/svg+xml" } },
+  icons: {
+    icon: [
+      { url: `${basePath}/ego-icon-32.png`, sizes: "32x32", type: "image/png" },
+      { url: `${basePath}/ego-icon.svg`, sizes: "any", type: "image/svg+xml" },
+    ],
+    apple: { url: `${basePath}/ego-apple-touch-icon.png`, sizes: "180x180", type: "image/png" },
+  },
 };
 
 export const viewport: Viewport = {
