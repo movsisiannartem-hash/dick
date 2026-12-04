@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { CatalogGrid } from "../catalog/CatalogGrid";
 import { products } from "../data/products";
 import "../catalog/catalog.css";
@@ -17,22 +17,25 @@ if (new URLSearchParams(location.search).get("catalog") === "black") {
 `;
 
 export function Hero() {
+  const composition = useRef<HTMLDivElement>(null);
   const [carouselReady, setCarouselReady] = useState(false);
   const markCarouselReady = useCallback(() => setCarouselReady(true), []);
 
   return (
     <div className="signature" suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: catalogThemeScript + heroIntroScript }} />
-      <Header onAction={dispatchStorefrontIntent} />
+      <Header composition={composition} onAction={dispatchStorefrontIntent} />
       <main>
         <section className="hero" aria-labelledby="signature-title">
-          <ProductCarousel
-            onSelect={({ id, slug }) => dispatchStorefrontIntent({ action: "product", id, slug })}
-            onReady={markCarouselReady}
-          />
-          <div className="hero-footer">
-            <h1 id="signature-title" lang="en" tabIndex={-1}>Counter-Strike Collection</h1>
-            <CollectionCTA />
+          <div ref={composition} className="hero-composition">
+            <ProductCarousel
+              onSelect={({ id, slug }) => dispatchStorefrontIntent({ action: "product", id, slug })}
+              onReady={markCarouselReady}
+            />
+            <div className="hero-footer">
+              <h1 id="signature-title" lang="en" tabIndex={-1}>Counter-Strike Collection</h1>
+              <CollectionCTA />
+            </div>
           </div>
         </section>
         <section id="catalog" className="catalog" aria-label="Каталог" tabIndex={-1}>

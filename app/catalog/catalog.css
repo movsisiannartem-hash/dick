@@ -12,6 +12,8 @@
 }
 
 .signature:not([data-catalog-theme="black"]) .catalog {
+  position: relative;
+  z-index: 1;
   --catalog-scale: 1.12;
   --catalog-player-color: #777;
   inline-size: 100%;
