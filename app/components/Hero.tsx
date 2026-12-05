@@ -8,7 +8,7 @@ import { CollectionCTA } from "./CollectionCTA";
 import { Header } from "./Header";
 import { ProductCarousel } from "./ProductCarousel";
 import { heroIntroScript } from "./heroIntro";
-import { heroViewportScript } from "./heroViewport";
+import { storefrontViewportScript } from "./storefrontViewport";
 import { dispatchStorefrontIntent } from "./storefrontIntent";
 import { readStorefrontEntry, rememberStorefrontEntry } from "./storefrontHistory";
 
@@ -33,7 +33,7 @@ export function Hero() {
 
   return (
     <div className="signature" id="top" suppressHydrationWarning>
-      <script dangerouslySetInnerHTML={{ __html: catalogThemeScript + heroViewportScript + heroIntroScript }} />
+      <script dangerouslySetInnerHTML={{ __html: catalogThemeScript + storefrontViewportScript + heroIntroScript }} />
       <Header composition={composition} onAction={dispatchStorefrontIntent} />
       <main>
         <div className="hero-boundary">

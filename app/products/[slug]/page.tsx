@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { products } from "../../data/products";
 import { Header } from "../../components/Header";
+import { storefrontViewportScript } from "../../components/storefrontViewport";
 import { ProductDetails } from "../ProductDetails";
 import "../product.css";
 
@@ -35,7 +36,8 @@ export default async function ProductPage(props: PageProps) {
   const preview = `data:image/webp;base64,${thumbnail.toString("base64")}`;
 
   return (
-    <div className="product-page">
+    <div className="product-page" suppressHydrationWarning>
+      <script dangerouslySetInnerHTML={{ __html: storefrontViewportScript }} />
       <Header productPage />
       <ProductDetails key={product.id} product={product} preview={preview} />
     </div>

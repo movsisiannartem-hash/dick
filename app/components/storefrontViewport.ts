@@ -1,6 +1,6 @@
-// Run before the hero is painted. The lower Safari toolbar can show page
+// Run before the first screen is painted. The lower Safari toolbar can show page
 // content outside the height reported by the layout viewport.
-export const heroViewportScript = `
+export const storefrontViewportScript = `
 (() => {
   const page = document.currentScript.parentElement;
   const handset = matchMedia("(max-width: 800px) and (orientation: portrait) and (pointer: coarse)");
@@ -10,7 +10,7 @@ export const heroViewportScript = `
     if (!force && width === innerWidth) return;
     width = innerWidth;
     if (!handset.matches) {
-      page.style.removeProperty("--signature-viewport-floor");
+      page.style.removeProperty("--storefront-viewport-floor");
       return;
     }
     const viewport = window.visualViewport;
@@ -20,7 +20,7 @@ export const heroViewportScript = `
     const portraitScreen = screen.height > screen.width && layoutHeight >= screen.height * .75;
     const displayHeight = fullWidth && portraitScreen ? screen.height : 0;
     const floor = Math.ceil(Math.max(layoutHeight, innerHeight, visibleBottom, displayHeight));
-    page.style.setProperty("--signature-viewport-floor", floor + "px");
+    page.style.setProperty("--storefront-viewport-floor", floor + "px");
   }
 
   measure(true);

@@ -13,11 +13,6 @@ export function ProductPurchase({ product, onSizeGuide }: { product: Product; on
   const confirmationTimer = useRef<number | undefined>(undefined);
   const firstSize = useRef<HTMLInputElement>(null);
   useEffect(() => () => window.clearTimeout(confirmationTimer.current), []);
-  const information = [
-    { title: "Описание", text: product.description ?? `Футболка EGO с принтом ${product.player} на спине и логотипом EGO спереди.` },
-    { title: "Состав и уход", text: product.care },
-    { title: "Доставка и возврат", text: product.delivery },
-  ];
 
   return (
     <section className="product-purchase" aria-labelledby="product-title">
@@ -67,15 +62,25 @@ export function ProductPurchase({ product, onSizeGuide }: { product: Product; on
           {added && "Добавлено в корзину"}
         </div>
       </form>
-
-      <div className="product-information">
-        {information.map(({ title, text }) => (
-          <details key={title}>
-            <summary>{title}<span className="product-information-icon" aria-hidden="true" /></summary>
-            <p>{text ?? "Информация уточняется."}</p>
-          </details>
-        ))}
-      </div>
     </section>
+  );
+}
+
+export function ProductInformation({ product }: { product: Product }) {
+  const information = [
+    { title: "Описание", text: product.description ?? `Футболка EGO с принтом ${product.player} на спине и логотипом EGO спереди.` },
+    { title: "Состав и уход", text: product.care },
+    { title: "Доставка и возврат", text: product.delivery },
+  ];
+
+  return (
+    <div className="product-information">
+      {information.map(({ title, text }) => (
+        <details key={title}>
+          <summary>{title}<span className="product-information-icon" aria-hidden="true" /></summary>
+          <p>{text ?? "Информация уточняется."}</p>
+        </details>
+      ))}
+    </div>
   );
 }
