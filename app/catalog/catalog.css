@@ -8,7 +8,7 @@
   margin-inline: auto;
   padding-inline: max(var(--catalog-inset), env(safe-area-inset-left))
     max(var(--catalog-inset), env(safe-area-inset-right));
-  padding-block: var(--catalog-top) max(88px, calc(56px + env(safe-area-inset-bottom)));
+  padding-block: var(--catalog-top) 88px;
   scroll-margin-block-start: var(--header-height);
 }
 
@@ -118,7 +118,7 @@
 
 @media (min-width: 1100px) {
   .catalog {
-    padding-block-end: max(112px, calc(80px + env(safe-area-inset-bottom)));
+    padding-block-end: 112px;
   }
 
   .catalog-details { margin-block-start: 12px; }
@@ -130,6 +130,7 @@
   .catalog {
     --catalog-inset: clamp(20px, 5.75vw, 28px);
     --catalog-top: 28px;
+    padding-block-end: 72px;
   }
 
   .catalog-photos {

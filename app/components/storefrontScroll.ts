@@ -1,6 +1,8 @@
 import type { MouseEvent } from "react";
 
-let pendingCatalogScroll = 0;
+export type StorefrontSection = "catalog" | "contacts";
+
+let pendingSectionScroll = 0;
 let finishSmoothScroll: (() => void) | undefined;
 
 const scrollKeys = new Set(["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "]);
@@ -57,27 +59,31 @@ function scrollWindow(top: number) {
   window.scrollTo({ top, behavior: "smooth" });
 }
 
-export function scrollToCatalog() {
-  cancelAnimationFrame(pendingCatalogScroll);
-  const section = document.getElementById("catalog");
+function scrollToSection(id: StorefrontSection) {
+  cancelAnimationFrame(pendingSectionScroll);
+  const section = document.getElementById(id);
   if (!section) return;
 
-  if (location.hash !== "#catalog") history.pushState(history.state, "", "#catalog");
+  const hash = `#${id}`;
+  if (location.hash !== hash) history.pushState(history.state, "", hash);
   section.focus({ preventScroll: true });
   const headerHeight = document.querySelector<HTMLElement>(".header")?.offsetHeight ?? 0;
   scrollWindow(window.scrollY + section.getBoundingClientRect().top - headerHeight);
 }
 
-export function scrollToCatalogAfterMenu() {
-  cancelAnimationFrame(pendingCatalogScroll);
+export function scrollToSectionAfterMenu(id: StorefrontSection) {
+  cancelAnimationFrame(pendingSectionScroll);
   // Give the dialog time to restore focus and release the scroll lock.
-  pendingCatalogScroll = requestAnimationFrame(() => {
-    pendingCatalogScroll = requestAnimationFrame(scrollToCatalog);
+  pendingSectionScroll = requestAnimationFrame(() => {
+    pendingSectionScroll = requestAnimationFrame(() => scrollToSection(id));
   });
 }
 
+export const scrollToCatalog = () => scrollToSection("catalog");
+export const scrollToCatalogAfterMenu = () => scrollToSectionAfterMenu("catalog");
+
 export function scrollToTop() {
-  cancelAnimationFrame(pendingCatalogScroll);
+  cancelAnimationFrame(pendingSectionScroll);
   if (location.hash) history.pushState(history.state, "", location.pathname + location.search);
   document.getElementById("signature-title")?.focus({ preventScroll: true });
   scrollWindow(0);

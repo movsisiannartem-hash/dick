@@ -7,6 +7,7 @@ import "../catalog/catalog.css";
 import { CollectionCTA } from "./CollectionCTA";
 import { Header } from "./Header";
 import { ProductCarousel } from "./ProductCarousel";
+import { SignatureFooter } from "./SignatureFooter";
 import { heroIntroScript } from "./heroIntro";
 import { storefrontViewportScript } from "./storefrontViewport";
 import { dispatchStorefrontIntent } from "./storefrontIntent";
@@ -56,6 +57,7 @@ export function Hero() {
           <CatalogGrid products={products} carouselReady={carouselReady} />
         </section>
       </main>
+      <SignatureFooter />
     </div>
   );
 }

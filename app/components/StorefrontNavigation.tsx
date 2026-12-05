@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import type { KeyboardEvent, MouseEvent } from "react";
 import { HeroBrandLogo } from "./HeroBrandLogo";
 import { isSameTabClick, lockPage } from "./storefrontScroll";
+import type { StorefrontSection } from "./storefrontScroll";
 import { primaryNavigation, storefrontRoutes } from "./storefrontIntent";
 import type { StorefrontAction, StorefrontIntent } from "./storefrontIntent";
 
@@ -22,12 +23,12 @@ function NavigationIcon() {
   );
 }
 
-type NavigationAction = Exclude<(typeof primaryNavigation)[number]["action"], "catalog"> | "account" | "privacy";
+type NavigationAction = Exclude<(typeof primaryNavigation)[number]["action"], StorefrontSection> | "account" | "privacy";
 
-export function StorefrontNavigation({ onAction, catalogHref, onCatalog }: {
+export function StorefrontNavigation({ onAction, sectionHref, onSection }: {
   onAction: StorefrontAction;
-  catalogHref: string;
-  onCatalog: () => void;
+  sectionHref: (section: StorefrontSection) => string;
+  onSection: (section: StorefrontSection) => void;
 }) {
   const [isOpen, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -35,20 +36,21 @@ export function StorefrontNavigation({ onAction, catalogHref, onCatalog }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const unlockPage = useRef<ReturnType<typeof lockPage> | null>(null);
-  const scrollAfterClose = useRef(false);
+  const sectionAfterClose = useRef<StorefrontSection | null>(null);
   const pressedOutside = useRef(false);
 
   const finishClose = useCallback(() => {
     dialog.current?.close();
     unlockPage.current?.();
     unlockPage.current = null;
-    if (scrollAfterClose.current) {
-      scrollAfterClose.current = false;
-      onCatalog();
+    if (sectionAfterClose.current) {
+      const section = sectionAfterClose.current;
+      sectionAfterClose.current = null;
+      onSection(section);
     } else {
       trigger.current?.focus({ preventScroll: true });
     }
-  }, [onCatalog]);
+  }, [onSection]);
 
   useLayoutEffect(() => {
     if (isOpen || !dialog.current?.open) return;
@@ -91,8 +93,8 @@ export function StorefrontNavigation({ onAction, catalogHref, onCatalog }: {
     setOpen(false);
   }
 
-  function closeForNavigation() {
-    scrollAfterClose.current = true;
+  function closeForNavigation(section: StorefrontSection) {
+    sectionAfterClose.current = section;
     closeMenu();
   }
 
@@ -147,7 +149,7 @@ export function StorefrontNavigation({ onAction, catalogHref, onCatalog }: {
         <button ref={toggle} className="icon-button menu-button menu-toggle" type="button"
           aria-label={isOpen ? "Закрыть меню" : "Открыть меню"}
           aria-expanded={isOpen} onClick={() => {
-            if (!isOpen) scrollAfterClose.current = false;
+            if (!isOpen) sectionAfterClose.current = null;
             setOpen(!isOpen);
           }}>
           <NavigationIcon />
@@ -158,11 +160,11 @@ export function StorefrontNavigation({ onAction, catalogHref, onCatalog }: {
           </div>
           <div className="storefront-nav-body">
             <nav className="storefront-nav-primary" aria-label="Основная навигация">
-              {primaryNavigation.map(({ title, action }) => action === "catalog" ? (
-                <a key={action} href={catalogHref} onClick={(event) => {
+              {primaryNavigation.map(({ title, action }) => action === "catalog" || action === "contacts" ? (
+                <a key={action} href={sectionHref(action)} onClick={(event) => {
                   if (!isSameTabClick(event)) return;
                   event.preventDefault();
-                  closeForNavigation();
+                  closeForNavigation(action);
                 }}>
                   {title}
                 </a>

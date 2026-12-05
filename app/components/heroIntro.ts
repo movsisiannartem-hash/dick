@@ -5,7 +5,8 @@ export const heroIntroScript = `
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const navigation = performance.getEntriesByType("navigation")[0];
   const fromProduct = document.referrer.startsWith(location.origin + location.pathname + "products/");
-  if (!hero || location.hash === "#catalog" || fromProduct || motion.matches || navigator.connection?.saveData || navigation?.type === "back_forward") return;
+  const sectionLink = location.hash === "#catalog" || location.hash === "#contacts";
+  if (!hero || sectionLink || fromProduct || motion.matches || navigator.connection?.saveData || navigation?.type === "back_forward") return;
 
   const start = performance.now();
   const mobile = matchMedia("(max-width: 800px)").matches;
