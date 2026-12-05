@@ -1,6 +1,6 @@
 :HL["/dick/_next/static/css/023a8797767608d0.css","style"]
-:HL["/dick/_next/static/css/11213ffd155356fd.css","style"]
+:HL["/dick/_next/static/css/ca82a74deca03ad9.css","style"]
 :HL["/dick/_next/static/css/29abd2523739b047.css","style"]
-:HL["/dick/_next/static/css/92a13ae68e5aaed4.css","style"]
+:HL["/dick/_next/static/css/4020f801cb03fd27.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"eRbPwaa1r1Y9vouO1dlOl","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"hdEwcm6a3ohR6J0M1Dquv","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

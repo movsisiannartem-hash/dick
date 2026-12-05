@@ -70,7 +70,7 @@ export function CatalogGrid({ products, carouselReady }: { products: readonly Pr
         observer.unobserve(target);
       }
       if (visible.length) setVisibleImages((previous) => new Set([...previous, ...visible]));
-    }, { rootMargin: "0px 0px 16px" });
+    }, { rootMargin: "240px 0px 360px" });
     photos.forEach((photo) => observer.observe(photo));
     return () => observer.disconnect();
   }, [products, canLoadImages]);
@@ -80,38 +80,99 @@ export function CatalogGrid({ products, carouselReady }: { products: readonly Pr
     if (!list || !("IntersectionObserver" in window)) return;
 
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const cards = Array.from(list.querySelectorAll<HTMLElement>(".catalog-card:not([data-catalog-reveal])"));
+    const inView = new Set<HTMLElement>();
+    const ready = new Set<HTMLElement>();
+    let staggerTimer: number | undefined;
+    let disposed = false;
+
+    function revealNext() {
+      if (staggerTimer !== undefined) return;
+      for (const card of cards) {
+        if (!inView.has(card)) continue;
+        if (!motion.matches && !ready.has(card)) return;
+        inView.delete(card);
+        observer.unobserve(card);
+        card.dataset.catalogReveal = motion.matches ? "shown" : "running";
+        if (motion.matches) continue;
+
+        staggerTimer = window.setTimeout(() => {
+          staggerTimer = undefined;
+          revealNext();
+        }, 140);
+        return;
+      }
+    }
+
+    function preparePhoto(target: EventTarget | null) {
+      if (!(target instanceof HTMLImageElement) || !target.matches(".catalog-back")) return;
+      const card = target.closest<HTMLElement>('.catalog-card[data-catalog-reveal="pending"]');
+      if (!card || ready.has(card)) return;
+
+      // Start the reveal once the image can paint. A failed image still exposes the product link.
+      void target.decode().catch(() => undefined).then(() => {
+        if (disposed || !target.complete) return;
+        ready.add(card);
+        revealNext();
+      });
+    }
 
     // Observe the stationary list item. Only its contents move during the reveal.
     const observer = new IntersectionObserver((entries) => {
       for (const { intersectionRatio, target } of entries) {
-        if (intersectionRatio < 0.12) continue;
-        (target as HTMLElement).dataset.catalogReveal = motion.matches ? "shown" : "running";
-        observer.unobserve(target);
+        const card = target as HTMLElement;
+        if (card.dataset.catalogReveal !== "pending") continue;
+        if (intersectionRatio >= 0.14) inView.add(card);
+        else inView.delete(card);
       }
-    }, { threshold: 0.12 });
+      revealNext();
+    }, { threshold: 0.14 });
 
-    const cards = list.querySelectorAll<HTMLElement>(".catalog-card:not([data-catalog-reveal])");
     for (const card of cards) {
       card.dataset.catalogReveal = "pending";
       observer.observe(card);
+      preparePhoto(card.querySelector(".catalog-back"));
     }
 
+    const onPhoto = (event: Event) => preparePhoto(event.target);
     const finishReveal = (event: AnimationEvent) => {
       if (event.animationName !== "catalog-reveal" || !(event.target instanceof HTMLElement)) return;
       const card = event.target.closest<HTMLElement>(".catalog-card");
       if (card) card.dataset.catalogReveal = "shown";
     };
+    const showFocusedCard = (event: FocusEvent) => {
+      if (!(event.target instanceof HTMLElement)) return;
+      const card = event.target.closest<HTMLElement>(".catalog-card");
+      if (!card) return;
+      card.dataset.catalogReveal = "shown";
+      observer.unobserve(card);
+      inView.delete(card);
+      revealNext();
+    };
     const finishRunningReveals = () => {
+      window.clearTimeout(staggerTimer);
+      staggerTimer = undefined;
       for (const card of cards) {
         if (card.dataset.catalogReveal === "running") card.dataset.catalogReveal = "shown";
       }
     };
+    const onMotionChange = () => {
+      finishRunningReveals();
+      revealNext();
+    };
+    list.addEventListener("load", onPhoto, true);
+    list.addEventListener("error", onPhoto, true);
+    list.addEventListener("focusin", showFocusedCard);
     list.addEventListener("animationend", finishReveal);
-    motion.addEventListener("change", finishRunningReveals);
+    motion.addEventListener("change", onMotionChange);
     return () => {
+      disposed = true;
       observer.disconnect();
+      list.removeEventListener("load", onPhoto, true);
+      list.removeEventListener("error", onPhoto, true);
+      list.removeEventListener("focusin", showFocusedCard);
       list.removeEventListener("animationend", finishReveal);
-      motion.removeEventListener("change", finishRunningReveals);
+      motion.removeEventListener("change", onMotionChange);
       finishRunningReveals();
       for (const card of cards) {
         if (card.dataset.catalogReveal === "pending") delete card.dataset.catalogReveal;

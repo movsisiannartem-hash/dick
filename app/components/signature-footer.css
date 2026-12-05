@@ -23,12 +23,12 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 28px;
   align-items: start;
-  font-size: clamp(1.125rem, 1.53vw, 1.375rem);
+  font-size: clamp(1.0625rem, 1.38vw, 1.25rem);
   line-height: 1.4;
 }
 
 .signature-footer-contacts h2 {
-  margin: 0 0 clamp(34px, 3.9vw, 56px);
+  margin: 0 0 clamp(26px, 3.1vw, 42px);
   font-size: clamp(3rem, 4.45vw, 4rem);
   font-weight: 750;
   letter-spacing: -.025em;
@@ -39,7 +39,7 @@
 .signature-footer-links,
 .signature-footer-legal { margin: 0; padding: 0; list-style: none; }
 
-.signature-footer-links { display: grid; gap: clamp(18px, 1.55vw, 24px); }
+.signature-footer-links { display: grid; gap: clamp(12px, 1.15vw, 18px); }
 .signature-footer-nav { text-align: end; }
 
 .signature-footer-link {
@@ -53,6 +53,7 @@
 
 a.signature-footer-link { touch-action: manipulation; }
 a.signature-footer-link:focus-visible { outline: 1px solid currentColor; outline-offset: 5px; }
+.signature-footer-nav a { font-weight: 600; }
 .signature-footer-link svg { flex: none; }
 .signature-footer-top span.signature-footer-link { color: #dedede; }
 .signature-footer-top span.signature-footer-link svg { color: #999; }
@@ -63,7 +64,7 @@ a.signature-footer-link:focus-visible { outline: 1px solid currentColor; outline
   padding-block: clamp(58px, 6.7vw, 112px);
 }
 
-.signature-footer-mark > div { inline-size: 94%; }
+.signature-footer-mark > div { inline-size: 98%; }
 .signature-footer-wordmark { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 170.09 / 41.8; }
 
 .signature-footer-meta {
@@ -87,6 +88,20 @@ a.signature-footer-link:focus-visible { outline: 1px solid currentColor; outline
 
 .signature-footer-copyright { order: -1; flex: none; font-size: inherit; }
 
+@media (width >= 1100px) {
+  .signature-footer-top { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
+
+  .signature-footer-contacts {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .signature-footer-contacts h2 { margin: 0; }
+  .signature-footer-contacts .signature-footer-links,
+  .signature-footer-nav { padding-block-start: 10px; }
+}
+
 @media (width < 720px) {
   .signature-footer {
     padding: 34px max(clamp(20px, 5.2vw, 24px), env(safe-area-inset-right))
@@ -95,12 +110,12 @@ a.signature-footer-link:focus-visible { outline: 1px solid currentColor; outline
 
   .signature-footer-top {
     grid-template-columns: minmax(0, 1fr);
-    gap: 27px;
-    font-size: clamp(1rem, 4.35vw, 1.125rem);
+    gap: 30px;
+    font-size: clamp(1rem, 4.45vw, 1.125rem);
   }
 
-  .signature-footer-contacts h2 { margin-block-end: 21px; font-size: clamp(1.875rem, 8.15vw, 2.25rem); }
-  .signature-footer-links { gap: 12px; }
+  .signature-footer-contacts h2 { margin-block-end: 19px; font-size: clamp(1.9375rem, 8.8vw, 2.375rem); }
+  .signature-footer-links { gap: 9px; }
   .signature-footer-nav { text-align: start; }
 
   .signature-footer-mark { padding-block: 36px 29px; }
