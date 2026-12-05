@@ -10,16 +10,13 @@ import type { StorefrontAction } from "./storefrontIntent";
 import { isSameTabClick, scrollToTop } from "./storefrontScroll";
 
 function revealSettings(width: number) {
-  if (width >= 1100) return { distance: 380, depth: .025, rise: 18 };
-  if (width >= 720) return { distance: 250, depth: .02, rise: 14 };
-  return { distance: 190, depth: .015, rise: 10 };
+  if (width >= 1100) return { hold: 370, depth: .03 };
+  if (width >= 720) return { hold: 252, depth: .025 };
+  return { hold: 220, depth: .02 };
 }
 
-function heldTravel(travel: number, distance: number) {
-  const ramp = distance * .12;
-  const entry = Math.min(travel, ramp);
-  const exit = Math.max(0, travel - (distance - ramp));
-  return travel - entry + (entry * entry - exit * exit) / (2 * ramp);
+function smoothstep(fraction: number) {
+  return fraction * fraction * (3 - 2 * fraction);
 }
 
 export function Header({ composition, onAction = dispatchStorefrontIntent }: {
@@ -32,19 +29,19 @@ export function Header({ composition, onAction = dispatchStorefrontIntent }: {
   useEffect(() => {
     const bar = header.current;
     const hero = composition.current;
+    const footer = hero?.querySelector<HTMLElement>(".hero-footer");
     const catalog = document.getElementById("catalog");
-    if (!bar || !catalog || !hero) return;
+    if (!bar || !catalog || !hero || !footer) return;
 
     const white = !bar.closest('[data-catalog-theme="black"]');
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const touch = matchMedia("(pointer: coarse)");
-    let width = window.innerWidth;
-    let revealHeight = window.innerHeight;
-    let settings = revealSettings(width);
+    const viewport = window.visualViewport;
+    let settings = revealSettings(window.innerWidth);
 
     let visible = false;
     let frame = 0;
     let transform = "";
+    let opacity = "";
     const schedule = () => {
       if (frame) return;
       frame = requestAnimationFrame(() => {
@@ -54,19 +51,31 @@ export function Header({ composition, onAction = dispatchStorefrontIntent }: {
         const distance = edge - bar.offsetHeight;
 
         let nextTransform = "";
+        let nextOpacity = "";
         if (white && !reducedMotion.matches && distance > 1) {
-          // Hold the composition as the catalog enters, then let both sections move again.
-          const travel = Math.min(settings.distance, Math.max(0, Math.min(window.scrollY, revealHeight - edge)));
+          // Use the entire visible sweep so the composition never parks mid-transition.
+          const travel = Math.max(0, Math.min(window.scrollY, window.innerHeight - edge));
           if (travel > 0) {
-            const fraction = travel / settings.distance;
-            const progress = fraction * fraction * (3 - 2 * fraction);
-            const offset = heldTravel(travel, settings.distance) - settings.rise * progress;
-            nextTransform = `translateY(${offset}px) scale(${1 - settings.depth * progress})`;
+            const span = travel + distance;
+            const progress = smoothstep(travel / span);
+            const offset = Math.min(settings.hold, span * .48) * progress;
+            const scale = 1 - settings.depth * progress;
+            nextTransform = `translateY(${offset}px) scale(${scale})`;
+
+            // The footer is the last row of the composition. Project its bottom
+            // using this frame's transform so the fade has no one-frame lag.
+            const footerBottom = hero.offsetTop - window.scrollY + offset + hero.offsetHeight * (1 + scale) / 2;
+            const clearance = edge - footerBottom;
+            if (clearance < 48) nextOpacity = String(smoothstep(Math.max(0, (clearance - 5) / 43)));
           }
         }
         if (nextTransform !== transform) {
           transform = nextTransform;
           hero.style.transform = transform;
+        }
+        if (nextOpacity !== opacity) {
+          opacity = nextOpacity;
+          footer.style.opacity = opacity;
         }
 
         // A small tolerance avoids toggling at subpixel scroll boundaries.
@@ -78,24 +87,22 @@ export function Header({ composition, onAction = dispatchStorefrontIntent }: {
     };
 
     const resize = () => {
-      // Mobile browser chrome can change height while a gesture is still in progress.
-      if (window.innerWidth !== width || !touch.matches) {
-        width = window.innerWidth;
-        revealHeight = window.innerHeight;
-        settings = revealSettings(width);
-      }
+      settings = revealSettings(window.innerWidth);
       schedule();
     };
 
     schedule();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", resize);
+    viewport?.addEventListener("resize", schedule);
     reducedMotion.addEventListener("change", schedule);
     return () => {
       cancelAnimationFrame(frame);
       hero.style.removeProperty("transform");
+      footer.style.removeProperty("opacity");
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", resize);
+      viewport?.removeEventListener("resize", schedule);
       reducedMotion.removeEventListener("change", schedule);
     };
   }, [composition]);
