@@ -32,7 +32,7 @@ export function SearchPanel({ dialog, input }: {
     title.toLowerCase().includes(search) || player.toLowerCase().includes(search)) : [];
 
   return (
-    <dialog ref={dialog.ref} id="storefront-search" className="ego-dialog search-dialog" aria-labelledby="storefront-search-title"
+    <dialog ref={dialog.ref} id="storefront-search" className="ego-dialog search-dialog" aria-label="Поиск"
       onCancel={dialog.onCancel} onPointerDown={dialog.onPointerDown} onClick={dialog.onBackdropClick}
       onKeyDown={(event) => {
         if (event.key === "Escape" && !event.nativeEvent.isComposing) {
@@ -42,25 +42,24 @@ export function SearchPanel({ dialog, input }: {
       }}
       onClose={(event) => { if (!event.currentTarget.open) setQuery(""); }}>
       <div className="ego-panel search-panel">
-        <div className="ego-panel-heading">
-          <h2 id="storefront-search-title">Поиск</h2>
+        <div className="search-bar">
+          <div className="search-field">
+            <MagnifyingGlassIcon size={20} weight="light" aria-hidden="true" />
+            <input ref={input} type="search" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
+              aria-label="Название футболки или ник игрока" placeholder="Название футболки или ник игрока"
+              value={query} onChange={(event) => setQuery(event.target.value)} />
+            {query && (
+              <button type="button" className="icon-button" aria-label="Очистить поиск" onClick={() => {
+                setQuery("");
+                input.current?.focus();
+              }}>
+                <XIcon size={17} weight="light" aria-hidden="true" />
+              </button>
+            )}
+          </div>
           <button type="button" className="icon-button" aria-label="Закрыть поиск" onClick={() => dialog.close()}>
             <XIcon size={22} weight="light" aria-hidden="true" />
           </button>
-        </div>
-        <div className="search-field">
-          <MagnifyingGlassIcon size={22} weight="light" aria-hidden="true" />
-          <input ref={input} type="search" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
-            aria-label="Название футболки или ник игрока" placeholder="Название футболки или ник игрока"
-            value={query} onChange={(event) => setQuery(event.target.value)} />
-          {query && (
-            <button type="button" className="icon-button" aria-label="Очистить поиск" onClick={() => {
-              setQuery("");
-              input.current?.focus();
-            }}>
-              <XIcon size={18} weight="light" aria-hidden="true" />
-            </button>
-          )}
         </div>
         <div className="search-results">
           <p className={search && !results.length ? "search-empty" : "visually-hidden"} role="status">
@@ -103,7 +102,7 @@ export function CartPanel({ dialog, catalogHref, onCatalog, onCheckout }: {
   return (
     <dialog ref={dialog.ref} id="storefront-cart" className="ego-dialog cart-dialog" aria-labelledby="storefront-cart-title"
       onCancel={dialog.onCancel} onPointerDown={dialog.onPointerDown} onClick={dialog.onBackdropClick}>
-      <div className="ego-panel cart-panel">
+      <div className="ego-panel cart-panel" data-empty={!lines.length}>
         <div className="ego-panel-heading">
           <h2 id="storefront-cart-title">Корзина ({count})</h2>
           <button ref={closeButton} type="button" className="icon-button" aria-label="Закрыть корзину" onClick={() => dialog.close()}>
@@ -150,10 +149,22 @@ export function CartPanel({ dialog, catalogHref, onCatalog, onCheckout }: {
                       </div>
                     </div>
                     <button className="cart-remove" type="button" aria-label={`Удалить ${name}`} onClick={(event) => {
-                      const adjacent = event.currentTarget.closest("li");
-                      const next = adjacent?.nextElementSibling ?? adjacent?.previousElementSibling;
-                      (next?.querySelector<HTMLButtonElement>(".cart-remove") ?? closeButton.current)?.focus({ preventScroll: true });
-                      changeCartLine(line.id, line.size, "remove");
+                      const row = event.currentTarget.closest("li");
+                      if (!row || row.hasAttribute("data-removing")) return;
+                      const finish = () => {
+                        if (row.contains(document.activeElement)) {
+                          const next = row.nextElementSibling ?? row.previousElementSibling;
+                          (next?.querySelector<HTMLButtonElement>(".cart-remove") ?? closeButton.current)?.focus({ preventScroll: true });
+                        }
+                        changeCartLine(line.id, line.size, "remove");
+                      };
+                      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                        finish();
+                        return;
+                      }
+                      row.setAttribute("data-removing", "");
+                      const fade = row.animate({ opacity: [1, 0] }, { duration: 150, easing: "ease-out", fill: "forwards" });
+                      void fade.finished.then(finish, finish);
                     }}><XIcon size={16} weight="light" aria-hidden="true" /></button>
                   </li>
                 );

@@ -75,7 +75,7 @@ export function Header({ composition, productPage = false, onAction = dispatchSt
         const distance = edge - headerHeight;
         let nextTransform = "";
         let nextOpacity = "";
-        if (white && !reducedMotion.matches && y > 0 && distance > 1 && edge < viewportHeight) {
+        if (white && !reducedMotion.matches && y > 0 && distance > 1 && (nativeOverlap.matches || edge < viewportHeight)) {
           let footerBottom: number;
           if (nativeOverlap.matches) {
             // Match the native sticky position. The shirt never receives a scroll-driven transform.

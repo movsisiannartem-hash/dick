@@ -8,6 +8,7 @@ import { CollectionCTA } from "./CollectionCTA";
 import { Header } from "./Header";
 import { ProductCarousel } from "./ProductCarousel";
 import { heroIntroScript } from "./heroIntro";
+import { heroViewportScript } from "./heroViewport";
 import { dispatchStorefrontIntent } from "./storefrontIntent";
 import { readStorefrontEntry, rememberStorefrontEntry } from "./storefrontHistory";
 
@@ -32,22 +33,24 @@ export function Hero() {
 
   return (
     <div className="signature" id="top" suppressHydrationWarning>
-      <script dangerouslySetInnerHTML={{ __html: catalogThemeScript + heroIntroScript }} />
+      <script dangerouslySetInnerHTML={{ __html: catalogThemeScript + heroViewportScript + heroIntroScript }} />
       <Header composition={composition} onAction={dispatchStorefrontIntent} />
       <main>
-        <div className="hero-stage">
-          <section className="hero" aria-labelledby="signature-title">
-            <div ref={composition} className="hero-composition">
-              <ProductCarousel onSelect={({ slug }) => {
-                rememberStorefrontEntry();
-                window.location.assign(productHref(slug));
-              }} onReady={markCarouselReady} />
-              <div className="hero-footer">
-                <h1 id="signature-title" lang="en" tabIndex={-1}>Counter-Strike Collection</h1>
-                <CollectionCTA />
+        <div className="hero-boundary">
+          <div className="hero-stage">
+            <section className="hero" aria-labelledby="signature-title">
+              <div ref={composition} className="hero-composition">
+                <ProductCarousel onSelect={({ slug }) => {
+                  rememberStorefrontEntry();
+                  window.location.assign(productHref(slug));
+                }} onReady={markCarouselReady} />
+                <div className="hero-footer">
+                  <h1 id="signature-title" lang="en" tabIndex={-1}>Counter-Strike Collection</h1>
+                  <CollectionCTA />
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
+          </div>
         </div>
         <section id="catalog" className="catalog" aria-label="Каталог" tabIndex={-1}>
           <CatalogGrid products={products} carouselReady={carouselReady} />

@@ -1,7 +1,7 @@
 "use client";
 
-import { ArrowUpRightIcon } from "@phosphor-icons/react";
-import { useRef, useState } from "react";
+import { ArrowUpRightIcon, CheckIcon } from "@phosphor-icons/react";
+import { useEffect, useRef, useState } from "react";
 import { addToCart } from "../data/cart";
 import { priceFormat } from "../data/products";
 import type { Product, ShirtSize } from "../data/products";
@@ -9,8 +9,10 @@ import type { Product, ShirtSize } from "../data/products";
 export function ProductPurchase({ product, onSizeGuide }: { product: Product; onSizeGuide: (source: HTMLElement) => void }) {
   const [size, setSize] = useState<ShirtSize | null>(null);
   const [missingSize, setMissingSize] = useState(false);
-  const [confirmation, setConfirmation] = useState(0);
+  const [added, setAdded] = useState(false);
+  const confirmationTimer = useRef<number | undefined>(undefined);
   const firstSize = useRef<HTMLInputElement>(null);
+  useEffect(() => () => window.clearTimeout(confirmationTimer.current), []);
   const information = [
     { title: "Описание", text: product.description ?? `Футболка EGO с принтом ${product.player} на спине и логотипом EGO спереди.` },
     { title: "Состав и уход", text: product.care },
@@ -31,7 +33,9 @@ export function ProductPurchase({ product, onSizeGuide }: { product: Product; on
           return;
         }
         addToCart(product, size);
-        setConfirmation((count) => count + 1);
+        window.clearTimeout(confirmationTimer.current);
+        setAdded(true);
+        confirmationTimer.current = window.setTimeout(() => setAdded(false), 1300);
       }}>
         <div className="product-size-header">
           <span id="product-size-label">Размер</span>
@@ -45,7 +49,8 @@ export function ProductPurchase({ product, onSizeGuide }: { product: Product; on
               <input ref={index === 0 ? firstSize : undefined} type="radio" name="size" value={option} checked={size === option} onChange={() => {
                 setSize(option);
                 setMissingSize(false);
-                setConfirmation(0);
+                window.clearTimeout(confirmationTimer.current);
+                setAdded(false);
               }} />
               <span>{option}</span>
             </label>
@@ -53,11 +58,13 @@ export function ProductPurchase({ product, onSizeGuide }: { product: Product; on
         </div>
         {missingSize && <p className="product-size-error" id="product-size-error" role="alert">Выберите размер</p>}
         <button className="product-buy" type="submit">
-          В корзину
-          <ArrowUpRightIcon size={22} weight="light" aria-hidden="true" />
+          {added ? "Добавлено" : "В корзину"}
+          {added
+            ? <CheckIcon size={22} weight="light" aria-hidden="true" />
+            : <ArrowUpRightIcon size={22} weight="light" aria-hidden="true" />}
         </button>
-        <div className="product-order-status" role="status" aria-atomic="true">
-          {confirmation > 0 && <span key={confirmation}>Добавлено в корзину</span>}
+        <div className="visually-hidden" role="status" aria-atomic="true">
+          {added && "Добавлено в корзину"}
         </div>
       </form>
 

@@ -23,15 +23,24 @@ export function useStorefrontDialog() {
     if (!unlock) return false;
     trigger.current = source;
     const viewport = fitKeyboard ? window.visualViewport : null;
-    const resize = () => {
+    let frame = 0;
+    const measure = () => {
       if (!viewport || viewport.scale !== 1) return;
       dialog.style.setProperty("--dialog-height", `${viewport.height}px`);
       dialog.style.setProperty("--dialog-top", `${viewport.offsetTop}px`);
     };
-    resize();
+    const resize = () => {
+      if (frame || !dialog.hasAttribute("data-visible")) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (dialog.hasAttribute("data-visible")) measure();
+      });
+    };
+    measure();
     viewport?.addEventListener("resize", resize);
     viewport?.addEventListener("scroll", resize);
     cleanup.current = () => {
+      cancelAnimationFrame(frame);
       unlock();
       viewport?.removeEventListener("resize", resize);
       viewport?.removeEventListener("scroll", resize);
@@ -42,7 +51,7 @@ export function useStorefrontDialog() {
     dialog.showModal();
     // Focus synchronously inside the tap, so Safari can present the software keyboard.
     focus?.focus({ preventScroll: true });
-    dialog.getBoundingClientRect();
+    dialog.firstElementChild?.getBoundingClientRect();
     dialog.dataset.visible = "";
     return true;
   }
@@ -50,10 +59,10 @@ export function useStorefrontDialog() {
   function close(after?: () => void, instant = false) {
     const dialog = ref.current;
     if (!dialog?.open || closeTimer.current !== undefined) return;
-    if (dialog.contains(document.activeElement) && document.activeElement instanceof HTMLInputElement) {
-      dialog.focus({ preventScroll: true });
-    }
     delete dialog.dataset.visible;
+    if (dialog.contains(document.activeElement) && document.activeElement instanceof HTMLInputElement) {
+      document.activeElement.blur();
+    }
     const finish = () => {
       window.clearTimeout(closeTimer.current);
       closeTimer.current = undefined;

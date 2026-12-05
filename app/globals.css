@@ -39,9 +39,12 @@ button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 button:not(.product-slide):active { opacity: .68; }
 
 .signature {
+  --signature-viewport: 100vh;
+  --signature-viewport: max(100lvh, var(--signature-viewport-floor, 0px));
   min-block-size: 100svh;
   display: flex;
   flex-direction: column;
+  background: var(--background);
 }
 
 .header {
@@ -97,6 +100,12 @@ button:not(.product-slide):active { opacity: .68; }
 .header-tools svg { width: clamp(21px, 1.85vw, 34px); height: auto; }
 .cart { gap: .36rem; font-size: .84375rem; font-weight: 500; }
 
+.hero-boundary {
+  /* The sticky continuation below may overlap, but cannot pull the catalog into the first screen. */
+  display: flow-root;
+  min-block-size: calc(var(--signature-viewport) - var(--header-height));
+}
+
 .hero-stage { display: flow-root; }
 
 .hero {
@@ -108,9 +117,7 @@ button:not(.product-slide):active { opacity: .68; }
 }
 
 .signature .hero {
-  /* The composition still uses svh. Keep the catalog edge stable when browser chrome moves. */
-  min-block-size: calc(100vh - var(--header-height) - var(--hero-catalog-gap));
-  min-block-size: calc(100lvh - var(--header-height) - var(--hero-catalog-gap));
+  min-block-size: calc(var(--signature-viewport) - var(--header-height) - var(--hero-catalog-gap));
 }
 
 .hero-composition {
