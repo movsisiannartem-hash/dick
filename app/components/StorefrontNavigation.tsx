@@ -23,7 +23,7 @@ function NavigationIcon() {
   );
 }
 
-type NavigationAction = Exclude<(typeof primaryNavigation)[number]["action"], StorefrontSection> | "account" | "privacy";
+type NavigationAction = "account" | "privacy";
 
 export function StorefrontNavigation({ onAction, sectionHref, onSection }: {
   onAction: StorefrontAction;
@@ -160,7 +160,7 @@ export function StorefrontNavigation({ onAction, sectionHref, onSection }: {
           </div>
           <div className="storefront-nav-body">
             <nav className="storefront-nav-primary" aria-label="Основная навигация">
-              {primaryNavigation.map(({ title, action }) => action === "catalog" || action === "contacts" ? (
+              {primaryNavigation.map(({ title, action }) => (
                 <a key={action} href={sectionHref(action)} onClick={(event) => {
                   if (!isSameTabClick(event)) return;
                   event.preventDefault();
@@ -168,8 +168,6 @@ export function StorefrontNavigation({ onAction, sectionHref, onSection }: {
                 }}>
                   {title}
                 </a>
-              ) : (
-                <button key={action} type="button" onClick={() => navigate(action)}>{title}</button>
               ))}
             </nav>
             <nav className="storefront-nav-secondary" aria-label="Дополнительная навигация">

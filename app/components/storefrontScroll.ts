@@ -1,6 +1,8 @@
 import type { MouseEvent } from "react";
 
-export type StorefrontSection = "catalog" | "contacts";
+import type { primaryNavigation } from "./storefrontIntent";
+
+export type StorefrontSection = (typeof primaryNavigation)[number]["action"];
 
 let pendingSectionScroll = 0;
 let finishSmoothScroll: (() => void) | undefined;

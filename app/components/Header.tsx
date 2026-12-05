@@ -41,7 +41,7 @@ export function Header({ composition, productPage = false, onAction = dispatchSt
   const search = useStorefrontDialog();
   const cart = useStorefrontDialog();
   const searchInput = useRef<HTMLInputElement>(null);
-  const showWordmark = productPage || section === "catalog" || section === "contacts";
+  const showWordmark = productPage || (section !== null && section !== "hero");
 
   useEffect(() => {
     const bar = header.current;
@@ -49,8 +49,9 @@ export function Header({ composition, productPage = false, onAction = dispatchSt
     const footer = hero?.querySelector<HTMLElement>(".hero-footer");
     const stage = hero?.closest(".hero-stage");
     const catalog = document.getElementById("catalog");
+    const about = document.getElementById("about");
     const contacts = document.getElementById("contacts");
-    if (!bar || !catalog || !contacts || !hero || !footer || !stage) return;
+    if (!bar || !catalog || !about || !contacts || !hero || !footer || !stage) return;
 
     const white = !bar.closest('[data-catalog-theme="black"]');
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -58,6 +59,7 @@ export function Header({ composition, productPage = false, onAction = dispatchSt
     let settings = revealSettings(window.innerWidth);
     let viewportHeight = window.innerHeight;
     let catalogTop = 0;
+    let aboutStart = Infinity;
     let contactsStart = Infinity;
     let headerHeight = 0;
     let heroTop = 0;
@@ -68,12 +70,14 @@ export function Header({ composition, productPage = false, onAction = dispatchSt
     let footerBottomInSection = 0;
 
     let visible = false;
+    let atAbout = false;
     let atContacts = false;
     let currentSection: HeaderSection | null = null;
     let frame = 0;
     let transform = "";
     let opacity = "";
     const reachesContacts = (y: number) => y >= contactsStart - (atContacts ? 6 : 1);
+    const reachesAbout = (y: number) => y >= aboutStart - (atAbout ? 6 : 1);
     const schedule = () => {
       if (frame) return;
       frame = requestAnimationFrame(() => {
@@ -113,8 +117,9 @@ export function Header({ composition, productPage = false, onAction = dispatchSt
         }
 
         visible = distance <= (white ? (visible ? 6 : 1) : (visible ? 26 : 2));
+        atAbout = reachesAbout(y);
         atContacts = reachesContacts(y);
-        const nextSection = atContacts ? "contacts" : visible ? "catalog" : "hero";
+        const nextSection = atContacts ? "contacts" : atAbout ? "about" : visible ? "catalog" : "hero";
         if (nextSection !== currentSection) {
           currentSection = nextSection;
           setSection(nextSection);
@@ -128,6 +133,7 @@ export function Header({ composition, productPage = false, onAction = dispatchSt
       viewportHeight = window.innerHeight;
       catalogTop = catalog.getBoundingClientRect().top + window.scrollY;
       headerHeight = bar.offsetHeight;
+      aboutStart = about.getBoundingClientRect().top + window.scrollY - headerHeight;
       // When the footer fits in less than a viewport, use its last reachable alignment.
       contactsStart = Math.min(contacts.getBoundingClientRect().top + window.scrollY - headerHeight,
         document.documentElement.scrollHeight - viewportHeight);
@@ -150,11 +156,13 @@ export function Header({ composition, productPage = false, onAction = dispatchSt
     sizes.observe(bar);
     sizes.observe(hero);
     sizes.observe(catalog);
+    sizes.observe(about);
     sizes.observe(contacts);
     measure();
     const onScroll = () => {
       const y = window.scrollY;
-      if (!visible || y <= catalogTop - headerHeight || reachesContacts(y) !== atContacts) schedule();
+      if (!visible || y <= catalogTop - headerHeight || reachesAbout(y) !== atAbout ||
+        reachesContacts(y) !== atContacts) schedule();
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", measure);
@@ -175,7 +183,7 @@ export function Header({ composition, productPage = false, onAction = dispatchSt
   }, [composition]);
 
   return (
-    <header ref={header} className="header" data-catalog-visible={section === "catalog"}
+    <header ref={header} className="header" data-catalog-visible={section === "catalog"} data-about-visible={section === "about"}
       data-section-ready={productPage || section !== null}>
       <StorefrontNavigation onAction={onAction} sectionHref={productPage ? homeSection : sectionHash}
         onSection={productPage ? visitSection : scrollToSectionAfterMenu} />

@@ -4,7 +4,7 @@ export const storefrontRoutes = {
 
 export const primaryNavigation = [
   { title: "Каталог", action: "catalog" },
-  { title: "О бренде", action: "about" },
+  { title: "О EGO", action: "about" },
   { title: "Контакты", action: "contacts" },
 ] as const;
 

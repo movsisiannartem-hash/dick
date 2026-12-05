@@ -5,7 +5,7 @@ export const heroIntroScript = `
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const navigation = performance.getEntriesByType("navigation")[0];
   const fromProduct = document.referrer.startsWith(location.origin + location.pathname + "products/");
-  const sectionLink = location.hash === "#catalog" || location.hash === "#contacts";
+  const sectionLink = ["#catalog", "#about", "#contacts"].includes(location.hash);
   if (!hero || sectionLink || fromProduct || motion.matches || navigator.connection?.saveData || navigation?.type === "back_forward") return;
 
   const start = performance.now();

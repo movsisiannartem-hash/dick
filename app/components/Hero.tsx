@@ -4,6 +4,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { CatalogGrid } from "../catalog/CatalogGrid";
 import { productHref, products } from "../data/products";
 import "../catalog/catalog.css";
+import { AboutEgo } from "./AboutEgo";
 import { CollectionCTA } from "./CollectionCTA";
 import { Header } from "./Header";
 import { ProductCarousel } from "./ProductCarousel";
@@ -56,6 +57,7 @@ export function Hero() {
         <section id="catalog" className="catalog" aria-label="Каталог" tabIndex={-1}>
           <CatalogGrid products={products} carouselReady={carouselReady} />
         </section>
+        <AboutEgo />
       </main>
       <SignatureFooter />
     </div>
