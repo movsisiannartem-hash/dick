@@ -8,10 +8,15 @@ const scrollKeys = new Set(["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home"
 export function lockPage() {
   const { scrollX, scrollY } = window;
   const body = document.body;
+  if (body.hasAttribute("data-nav-locked")) return;
+  const root = document.documentElement;
+  const scrollbar = window.innerWidth - root.clientWidth;
+  if (scrollbar > 0) root.dataset.storefrontScrollbar = "";
   body.style.setProperty("--nav-scroll-y", `${-scrollY}px`);
   body.dataset.navLocked = "";
   return () => {
     delete body.dataset.navLocked;
+    delete root.dataset.storefrontScrollbar;
     body.style.removeProperty("--nav-scroll-y");
     window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" });
   };

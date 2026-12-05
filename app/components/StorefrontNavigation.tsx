@@ -76,7 +76,9 @@ export function StorefrontNavigation({ onAction, catalogHref, onCatalog }: {
     if (!modal.open) {
       // Safari may mark the dialog's initial focus as keyboard-visible after a tap.
       modal.toggleAttribute("data-pointer-focus", event.detail > 0);
-      unlockPage.current = lockPage();
+      const release = lockPage();
+      if (!release) return;
+      unlockPage.current = release;
       modal.showModal();
       panel.current?.getBoundingClientRect();
       toggle.current?.focus({ preventScroll: true });

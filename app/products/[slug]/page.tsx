@@ -4,8 +4,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { products } from "../../data/products";
 import { Header } from "../../components/Header";
-import { ProductGallery } from "../ProductGallery";
-import { ProductPurchase } from "../ProductPurchase";
+import { ProductDetails } from "../ProductDetails";
 import "../product.css";
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -38,10 +37,7 @@ export default async function ProductPage(props: PageProps) {
   return (
     <div className="product-page">
       <Header productPage />
-      <main className="product-layout">
-        <ProductGallery key={product.id} product={product} preview={preview} />
-        <ProductPurchase key={product.id} product={product} />
-      </main>
+      <ProductDetails key={product.id} product={product} preview={preview} />
     </div>
   );
 }

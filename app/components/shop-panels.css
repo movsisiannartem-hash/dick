@@ -1,0 +1,191 @@
+.ego-dialog {
+  position: fixed;
+  inset: var(--dialog-top, 0px) 0 auto;
+  inline-size: 100%;
+  block-size: 100vh;
+  block-size: var(--dialog-height, 100dvh);
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  color: #000;
+  color-scheme: light;
+  background: transparent;
+}
+
+.ego-dialog::backdrop { background: transparent; }
+.ego-dialog[data-visible]::backdrop { background: rgb(0 0 0 / .32); }
+.ego-panel { background: #fff; }
+.ego-panel ::selection { background: #000; color: #fff; }
+.ego-panel a { color: inherit; text-decoration: none; }
+
+.ego-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ego-panel-heading h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  font-weight: 720;
+  line-height: 1.16;
+  letter-spacing: -.025em;
+}
+
+.ego-panel-heading .icon-button { margin-inline-end: -10px; }
+
+.search-dialog { --panel-time: 300ms; }
+
+.search-panel {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  row-gap: 13px;
+  max-block-size: min(74%, 650px);
+  padding: max(14px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) 22px max(22px, env(safe-area-inset-left));
+  transform: translateY(-100%);
+  opacity: 0;
+}
+
+.search-panel > * {
+  inline-size: min(100%, 720px);
+  min-inline-size: 0;
+  margin-inline: auto;
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 48px;
+  border-block-end: 1px solid #aaa;
+}
+
+.search-field input {
+  flex: 1;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  appearance: none;
+  background: transparent;
+  color: #000;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.search-field input::placeholder { color: #767676; }
+.search-field input::-webkit-search-cancel-button { display: none; }
+.search-field input:focus { outline: none; }
+.search-field:focus-within { border-color: #000; }
+.search-results { overflow: auto; overscroll-behavior: contain; }
+.search-results ul, .cart-items { margin: 0; padding: 0; list-style: none; }
+.search-empty { margin: 7px 0 12px; color: #555; font-size: .9375rem; }
+
+.search-result {
+  display: grid;
+  grid-template-columns: 55px minmax(0, 1fr) max-content auto;
+  align-items: center;
+  gap: clamp(8px, 2.4vw, 20px);
+  min-block-size: 76px;
+  padding: 8px 1px;
+}
+
+.search-result:focus-visible { outline-offset: -2px; }
+.search-result img, .cart-photo img { display: block; inline-size: 100%; block-size: auto; }
+.shop-model, .cart-item-details { display: grid; align-content: start; gap: 3px; min-inline-size: 0; }
+.shop-title { font-size: .875rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.shop-player { color: #767676; font-size: .8125rem; }
+.shop-price { font-size: .875rem; font-weight: 630; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.cart-dialog { --panel-time: 375ms; }
+
+.cart-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  inline-size: clamp(380px, 33vw, 520px);
+  max-inline-size: 100%;
+  block-size: 100%;
+  margin-inline-start: auto;
+  padding: max(14px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  transform: translateX(100%);
+}
+
+.cart-items {
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin-block-start: 14px;
+  padding-block-end: 10px;
+}
+
+.cart-line {
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(57px, 17vw, 80px) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  padding-block: 17px;
+  border-block-end: 1px solid #e8e8e8;
+}
+
+.cart-title { margin-inline-end: 36px; }
+.cart-size { margin-block-start: 3px; font-size: .8125rem; }
+.cart-remove { position: absolute; inset-block-start: 5px; inset-inline-end: 0; display: grid; place-items: center; inline-size: 44px; block-size: 44px; }
+.cart-line-total { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.cart-stepper { display: grid; align-items: center; grid-template-columns: 44px auto 44px; margin-inline-start: -10px; font-variant-numeric: tabular-nums; font-size: .875rem; }
+.cart-stepper button { display: grid; place-items: center; inline-size: 44px; block-size: 44px; }
+.cart-stepper button:disabled { color: #767676; cursor: default; }
+.cart-footer { border-block-start: 1px solid #ddd; padding-block-start: 16px; }
+.cart-total { display: flex; justify-content: space-between; gap: 12px; margin-block-end: 14px; font-variant-numeric: tabular-nums; }
+.cart-empty { align-self: start; display: grid; gap: 18px; padding-block-start: clamp(40px, 10dvh, 105px); }
+.cart-empty p { margin: 0; font-size: 1rem; }
+
+.shop-cta, .ego-panel a.shop-cta {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  min-block-size: 50px;
+  padding: 9px 45px;
+  background: #000;
+  color: #fff;
+  text-align: center;
+  text-transform: uppercase;
+  font-size: .875rem;
+  font-weight: 650;
+  touch-action: manipulation;
+}
+
+.shop-cta svg { position: absolute; inset-inline-end: 14px; }
+.shop-cta:disabled { cursor: default; background: #242424; }
+
+.ego-dialog[data-visible] :is(.search-panel, .cart-panel) { transform: none; opacity: 1; }
+
+@media (width < 720px) {
+  .search-panel, .cart-panel {
+    inline-size: 100%;
+    max-block-size: none;
+    block-size: 100%;
+    padding-inline: max(18px, env(safe-area-inset-left)) max(18px, env(safe-area-inset-right));
+    padding-block-end: max(18px, env(safe-area-inset-bottom));
+  }
+  .search-result { grid-template-columns: 45px minmax(0, 1fr) max-content auto; }
+  .search-result .shop-title { font-size: .8125rem; }
+  .cart-line { gap: 12px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ego-dialog::backdrop { transition: background-color var(--panel-time, 300ms) var(--ease-out); }
+  .search-panel { transition: transform var(--panel-time) var(--ease-out), opacity var(--panel-time) var(--ease-out); }
+  .cart-panel { transition: transform var(--panel-time) var(--ease-out); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .search-result:hover .shop-title, .cart-title:hover { text-decoration: underline; text-underline-offset: .18em; }
+}

@@ -5,9 +5,8 @@ import { useRef, useState } from "react";
 import { addToCart } from "../data/cart";
 import { priceFormat } from "../data/products";
 import type { Product, ShirtSize } from "../data/products";
-import { SizeGuide } from "./SizeGuide";
 
-export function ProductPurchase({ product }: { product: Product }) {
+export function ProductPurchase({ product, onSizeGuide }: { product: Product; onSizeGuide: (source: HTMLElement) => void }) {
   const [size, setSize] = useState<ShirtSize | null>(null);
   const [missingSize, setMissingSize] = useState(false);
   const [confirmation, setConfirmation] = useState(0);
@@ -36,7 +35,8 @@ export function ProductPurchase({ product }: { product: Product }) {
       }}>
         <div className="product-size-header">
           <span id="product-size-label">Размер</span>
-          <SizeGuide />
+          <button className="size-guide-link" type="button" aria-haspopup="dialog" aria-controls="product-lightbox"
+            onClick={(event) => onSizeGuide(event.currentTarget)}>Размерная сетка</button>
         </div>
         <div className="product-sizes" role="radiogroup" aria-labelledby="product-size-label"
           aria-invalid={missingSize || undefined} aria-describedby={missingSize ? "product-size-error" : undefined}>

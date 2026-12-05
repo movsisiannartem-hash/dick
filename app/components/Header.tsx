@@ -6,10 +6,12 @@ import type { RefObject } from "react";
 import { useCartQuantity } from "../data/cart";
 import { storefrontHome } from "../data/products";
 import { HeroBrandLogo } from "./HeroBrandLogo";
+import { CartPanel, SearchPanel } from "./ShopPanels";
 import { StorefrontNavigation } from "./StorefrontNavigation";
 import { dispatchStorefrontIntent } from "./storefrontIntent";
 import type { StorefrontAction } from "./storefrontIntent";
 import { isSameTabClick, scrollToCatalogAfterMenu, scrollToTop } from "./storefrontScroll";
+import { useStorefrontDialog } from "./useStorefrontDialog";
 
 function revealSettings(width: number) {
   if (width >= 1100) return { hold: 370, depth: .03 };
@@ -31,6 +33,9 @@ export function Header({ composition, productPage = false, onAction = dispatchSt
   const header = useRef<HTMLElement>(null);
   const [catalogVisible, setCatalogVisible] = useState(false);
   const quantity = useCartQuantity();
+  const search = useStorefrontDialog();
+  const cart = useStorefrontDialog();
+  const searchInput = useRef<HTMLInputElement>(null);
   const showWordmark = productPage || catalogVisible;
 
   useEffect(() => {
@@ -164,17 +169,22 @@ export function Header({ composition, productPage = false, onAction = dispatchSt
         <HeroBrandLogo className="header-wordmark" />
       </a>
       <div className="header-tools">
-        <button className="icon-button" type="button" aria-label="Поиск" onClick={() => onAction({ action: "search" })}>
+        <button className="icon-button" type="button" aria-label="Поиск" aria-haspopup="dialog" aria-controls="storefront-search"
+          onClick={(event) => search.open(event.currentTarget, searchInput.current, true)}>
           <MagnifyingGlassIcon weight="light" aria-hidden="true" />
         </button>
         <button className="icon-button account" type="button" aria-label="Личный кабинет" onClick={() => onAction({ action: "account" })}>
           <UserIcon weight="light" aria-hidden="true" />
         </button>
-        <button className="icon-button cart" type="button" aria-label={`Корзина. Количество товаров: ${quantity}`} onClick={() => onAction({ action: "cart" })}>
+        <button className="icon-button cart" type="button" aria-label={`Корзина. Количество товаров: ${quantity}`}
+          aria-haspopup="dialog" aria-controls="storefront-cart" onClick={(event) => cart.open(event.currentTarget)}>
           <ToteSimpleIcon weight="light" aria-hidden="true" />
           <span aria-hidden="true">({quantity})</span>
         </button>
       </div>
+      <SearchPanel dialog={search} input={searchInput} />
+      <CartPanel dialog={cart} catalogHref={productPage ? homeCatalog : "#catalog"}
+        onCatalog={productPage ? visitCatalog : scrollToCatalogAfterMenu} />
     </header>
   );
 }

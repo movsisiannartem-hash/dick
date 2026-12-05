@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { products, shirtSizes } from "./products";
 import type { Product, ShirtSize } from "./products";
 
-type CartLine = {
+export type CartLine = {
   id: string;
   title: string;
   player: string;
@@ -17,18 +17,59 @@ type CartLine = {
 const key = "ego:cart";
 const eventName = "ego:cart-change";
 let inMemory: CartLine[] | undefined;
+const empty: readonly CartLine[] = [];
+let cached: CartLine[] = [];
+let cachedStorage: string | null | undefined;
 
-function readCart(): CartLine[] {
+function readCart(): readonly CartLine[] {
   if (inMemory) return inMemory;
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
-    if (!Array.isArray(saved)) return [];
-    return saved.filter((line): line is CartLine => line
-      && products.some(({ id }) => id === line.id)
-      && shirtSizes.includes(line.size)
-      && Number.isSafeInteger(line.quantity) && line.quantity > 0);
+    const raw = localStorage.getItem(key);
+    if (raw === cachedStorage) return cached;
+    cachedStorage = raw;
+    const saved: unknown = JSON.parse(raw ?? "[]");
+    cached = Array.isArray(saved) ? saved.flatMap((line) => {
+      const product = products.find(({ id }) => id === line?.id);
+      if (!product || !shirtSizes.includes(line.size)
+        || !Number.isSafeInteger(line.quantity) || line.quantity < 1) return [];
+      return [{
+        id: product.id,
+        title: product.title,
+        player: product.player,
+        size: line.size as ShirtSize,
+        quantity: line.quantity as number,
+        price: product.price,
+        image: product.smallImage,
+      }];
+    }) : [];
+    return cached;
   } catch {
-    return [];
+    cached = [];
+    return empty;
+  }
+}
+
+function writeCart(next: CartLine[]) {
+  try {
+    localStorage.setItem(key, JSON.stringify(next));
+    inMemory = undefined;
+  } catch {
+    inMemory = next;
+  }
+  window.dispatchEvent(new Event(eventName));
+}
+
+export function changeCartLine(id: string, size: ShirtSize, change: -1 | 1 | "remove") {
+  const lines = readCart();
+  const line = lines.find((candidate) => candidate.id === id && candidate.size === size);
+  if (!line) return;
+  if (change === "remove") {
+    writeCart(lines.filter((candidate) => candidate !== line));
+  } else {
+    const quantity = Math.max(1, line.quantity + change);
+    if (quantity !== line.quantity) {
+      writeCart(lines.map((candidate) => candidate === line ? { ...line, quantity } : candidate));
+    }
   }
 }
 
@@ -46,13 +87,7 @@ export function addToCart(product: Product, size: ShirtSize) {
   };
 
   const next = existing ? lines.map((line) => line === existing ? updated : line) : [...lines, updated];
-  try {
-    localStorage.setItem(key, JSON.stringify(next));
-    inMemory = undefined;
-  } catch {
-    inMemory = next;
-  }
-  window.dispatchEvent(new Event(eventName));
+  writeCart(next);
 }
 
 function subscribe(onChange: () => void) {
@@ -78,4 +113,8 @@ const serverQuantity = () => 0;
 
 export function useCartQuantity() {
   return useSyncExternalStore(subscribe, quantity, serverQuantity);
+}
+
+export function useCartLines() {
+  return useSyncExternalStore(subscribe, readCart, () => empty);
 }
