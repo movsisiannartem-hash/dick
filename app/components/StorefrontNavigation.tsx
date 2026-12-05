@@ -2,7 +2,7 @@ import { UserIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { HeroBrandLogo } from "./HeroBrandLogo";
-import { isSameTabClick, scrollToCatalogAfterMenu } from "./storefrontScroll";
+import { isSameTabClick, lockPage } from "./storefrontScroll";
 import { primaryNavigation, storefrontRoutes } from "./storefrontIntent";
 import type { StorefrontAction, StorefrontIntent } from "./storefrontIntent";
 
@@ -22,21 +22,13 @@ function NavigationIcon() {
   );
 }
 
-function lockPage() {
-  const { scrollX, scrollY } = window;
-  const body = document.body;
-  body.style.setProperty("--nav-scroll-y", `${-scrollY}px`);
-  body.dataset.navLocked = "";
-  return () => {
-    delete body.dataset.navLocked;
-    body.style.removeProperty("--nav-scroll-y");
-    window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" });
-  };
-}
-
 type NavigationAction = Exclude<(typeof primaryNavigation)[number]["action"], "catalog"> | "account" | "privacy";
 
-export function StorefrontNavigation({ onAction }: { onAction: StorefrontAction }) {
+export function StorefrontNavigation({ onAction, catalogHref, onCatalog }: {
+  onAction: StorefrontAction;
+  catalogHref: string;
+  onCatalog: () => void;
+}) {
   const [isOpen, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -52,16 +44,16 @@ export function StorefrontNavigation({ onAction }: { onAction: StorefrontAction 
     unlockPage.current = null;
     if (scrollAfterClose.current) {
       scrollAfterClose.current = false;
-      scrollToCatalogAfterMenu();
+      onCatalog();
     } else {
       trigger.current?.focus({ preventScroll: true });
     }
-  }, []);
+  }, [onCatalog]);
 
   useLayoutEffect(() => {
     if (isOpen || !dialog.current?.open) return;
     const slide = panel.current?.getAnimations().find(
-      (animation) => animation instanceof CSSTransition && animation.transitionProperty === "transform",
+      (animation) => typeof CSSTransition !== "undefined" && animation instanceof CSSTransition && animation.transitionProperty === "transform",
     );
     if (!slide) {
       finishClose();
@@ -165,7 +157,7 @@ export function StorefrontNavigation({ onAction }: { onAction: StorefrontAction 
           <div className="storefront-nav-body">
             <nav className="storefront-nav-primary" aria-label="Основная навигация">
               {primaryNavigation.map(({ title, action }) => action === "catalog" ? (
-                <a key={action} href="#catalog" onClick={(event) => {
+                <a key={action} href={catalogHref} onClick={(event) => {
                   if (!isSameTabClick(event)) return;
                   event.preventDefault();
                   closeForNavigation();

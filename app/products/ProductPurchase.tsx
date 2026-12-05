@@ -1,0 +1,74 @@
+"use client";
+
+import { ArrowUpRightIcon } from "@phosphor-icons/react";
+import { useRef, useState } from "react";
+import { addToCart } from "../data/cart";
+import { priceFormat } from "../data/products";
+import type { Product, ShirtSize } from "../data/products";
+import { SizeGuide } from "./SizeGuide";
+
+export function ProductPurchase({ product }: { product: Product }) {
+  const [size, setSize] = useState<ShirtSize | null>(null);
+  const [missingSize, setMissingSize] = useState(false);
+  const [confirmation, setConfirmation] = useState(0);
+  const firstSize = useRef<HTMLInputElement>(null);
+  const information = [
+    { title: "Описание", text: product.description ?? `Футболка EGO с принтом ${product.player} на спине и логотипом EGO спереди.` },
+    { title: "Состав и уход", text: product.care },
+    { title: "Доставка и возврат", text: product.delivery },
+  ];
+
+  return (
+    <section className="product-purchase" aria-labelledby="product-title">
+      <h1 id="product-title" lang="en">{product.title}</h1>
+      <p className="product-player">{product.player}</p>
+      <p className="product-price">{priceFormat.format(product.price)}</p>
+
+      <form className="product-order" onSubmit={(event) => {
+        event.preventDefault();
+        if (!size) {
+          setMissingSize(true);
+          firstSize.current?.focus({ preventScroll: true });
+          return;
+        }
+        addToCart(product, size);
+        setConfirmation((count) => count + 1);
+      }}>
+        <div className="product-size-header">
+          <span id="product-size-label">Размер</span>
+          <SizeGuide />
+        </div>
+        <div className="product-sizes" role="radiogroup" aria-labelledby="product-size-label"
+          aria-invalid={missingSize || undefined} aria-describedby={missingSize ? "product-size-error" : undefined}>
+          {product.sizes.map((option, index) => (
+            <label key={option}>
+              <input ref={index === 0 ? firstSize : undefined} type="radio" name="size" value={option} checked={size === option} onChange={() => {
+                setSize(option);
+                setMissingSize(false);
+                setConfirmation(0);
+              }} />
+              <span>{option}</span>
+            </label>
+          ))}
+        </div>
+        {missingSize && <p className="product-size-error" id="product-size-error" role="alert">Выберите размер</p>}
+        <button className="product-buy" type="submit">
+          В корзину
+          <ArrowUpRightIcon size={22} weight="light" aria-hidden="true" />
+        </button>
+        <div className="product-order-status" role="status" aria-atomic="true">
+          {confirmation > 0 && <span key={confirmation}>Добавлено в корзину</span>}
+        </div>
+      </form>
+
+      <div className="product-information">
+        {information.map(({ title, text }) => (
+          <details key={title}>
+            <summary>{title}<span className="product-information-icon" aria-hidden="true" /></summary>
+            <p>{text ?? "Информация уточняется."}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}

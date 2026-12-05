@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent, PointerEvent } from "react";
 import { flushSync } from "react-dom";
 import { initialProductIndex, products } from "../data/products";
@@ -9,6 +9,7 @@ import { ProductSlide, type SlidePosition } from "./ProductSlide";
 import { attachProductHover } from "./productHover";
 import { prepareStepImages, stepImagesReady, warmCarouselImages } from "./carouselImages";
 import { clearScrub, play, readProgress, readScenes, scrub, type Direction } from "./carouselMotion";
+import { readStorefrontEntry } from "./storefrontHistory";
 
 type Scenes = ReturnType<typeof readScenes>;
 type Transition = {
@@ -56,6 +57,12 @@ export function ProductCarousel({ onSelect, onReady }: { onSelect: (product: Pro
   const transition = useRef<Transition | null>(null);
   const resetProductHover = useRef<() => void>(null);
   const loadingStep = useRef<{ direction: Direction } | null>(null);
+
+  useLayoutEffect(() => {
+    const active = readStorefrontEntry()?.active;
+    const index = products.findIndex(({ slug }) => slug === active);
+    if (index >= 0) setActiveIndex(index);
+  }, []);
 
   useEffect(() => {
     const element = stage.current;
@@ -278,6 +285,7 @@ export function ProductCarousel({ onSelect, onReady }: { onSelect: (product: Pro
     const drag = gesture.current;
     if (!drag || drag.id !== event.pointerId) return;
     gesture.current = null;
+    if (cancelled) suppressClick.current = true;
     if (!drag.scenes) {
       const dx = event.clientX - drag.start.x;
       const dy = event.clientY - drag.y;

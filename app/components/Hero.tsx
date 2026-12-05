@@ -1,14 +1,15 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { CatalogGrid } from "../catalog/CatalogGrid";
-import { products } from "../data/products";
+import { productHref, products } from "../data/products";
 import "../catalog/catalog.css";
 import { CollectionCTA } from "./CollectionCTA";
 import { Header } from "./Header";
 import { ProductCarousel } from "./ProductCarousel";
 import { heroIntroScript } from "./heroIntro";
 import { dispatchStorefrontIntent } from "./storefrontIntent";
+import { readStorefrontEntry, rememberStorefrontEntry } from "./storefrontHistory";
 
 const catalogThemeScript = `
 if (new URLSearchParams(location.search).get("catalog") === "black") {
@@ -21,23 +22,33 @@ export function Hero() {
   const [carouselReady, setCarouselReady] = useState(false);
   const markCarouselReady = useCallback(() => setCarouselReady(true), []);
 
+  useLayoutEffect(() => {
+    const saved = readStorefrontEntry();
+    const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    if (saved && navigation?.type === "back_forward") {
+      window.scrollTo({ top: saved.y, behavior: "instant" });
+    }
+  }, []);
+
   return (
-    <div className="signature" suppressHydrationWarning>
+    <div className="signature" id="top" suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: catalogThemeScript + heroIntroScript }} />
       <Header composition={composition} onAction={dispatchStorefrontIntent} />
       <main>
-        <section className="hero" aria-labelledby="signature-title">
-          <div ref={composition} className="hero-composition">
-            <ProductCarousel
-              onSelect={({ id, slug }) => dispatchStorefrontIntent({ action: "product", id, slug })}
-              onReady={markCarouselReady}
-            />
-            <div className="hero-footer">
-              <h1 id="signature-title" lang="en" tabIndex={-1}>Counter-Strike Collection</h1>
-              <CollectionCTA />
+        <div className="hero-stage">
+          <section className="hero" aria-labelledby="signature-title">
+            <div ref={composition} className="hero-composition">
+              <ProductCarousel onSelect={({ slug }) => {
+                rememberStorefrontEntry();
+                window.location.assign(productHref(slug));
+              }} onReady={markCarouselReady} />
+              <div className="hero-footer">
+                <h1 id="signature-title" lang="en" tabIndex={-1}>Counter-Strike Collection</h1>
+                <CollectionCTA />
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
         <section id="catalog" className="catalog" aria-label="Каталог" tabIndex={-1}>
           <CatalogGrid products={products} carouselReady={carouselReady} />
         </section>

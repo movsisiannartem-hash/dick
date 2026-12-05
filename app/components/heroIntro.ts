@@ -4,7 +4,8 @@ export const heroIntroScript = `
   const hero = document.currentScript?.parentElement;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const navigation = performance.getEntriesByType("navigation")[0];
-  if (!hero || location.hash === "#catalog" || motion.matches || navigator.connection?.saveData || navigation?.type === "back_forward") return;
+  const fromProduct = document.referrer.startsWith(location.origin + location.pathname + "products/");
+  if (!hero || location.hash === "#catalog" || fromProduct || motion.matches || navigator.connection?.saveData || navigation?.type === "back_forward") return;
 
   const start = performance.now();
   const mobile = matchMedia("(max-width: 800px)").matches;

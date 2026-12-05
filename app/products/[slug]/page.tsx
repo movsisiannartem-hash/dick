@@ -1,0 +1,47 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
+import { products } from "../../data/products";
+import { Header } from "../../components/Header";
+import { ProductGallery } from "../ProductGallery";
+import { ProductPurchase } from "../ProductPurchase";
+import "../product.css";
+
+type PageProps = { params: Promise<{ slug: string }> };
+
+export const dynamicParams = false;
+export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover" };
+
+export function generateStaticParams() {
+  return products.map(({ slug }) => ({ slug }));
+}
+
+async function resolveProduct({ params }: PageProps) {
+  const { slug } = await params;
+  const product = products.find((entry) => entry.slug === slug);
+  if (!product) notFound();
+  return product;
+}
+
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const { title, player } = await resolveProduct(props);
+  return { title: `${title} — ${player} | EGO` };
+}
+
+export default async function ProductPage(props: PageProps) {
+  const product = await resolveProduct(props);
+  // The navigation snapshot can happen before the responsive image is decoded.
+  const thumbnail = await readFile(join(process.cwd(), "public", "signature", `${product.slug}-thumb.webp`));
+  const preview = `data:image/webp;base64,${thumbnail.toString("base64")}`;
+
+  return (
+    <div className="product-page">
+      <Header productPage />
+      <main className="product-layout">
+        <ProductGallery key={product.id} product={product} preview={preview} />
+        <ProductPurchase key={product.id} product={product} />
+      </main>
+    </div>
+  );
+}

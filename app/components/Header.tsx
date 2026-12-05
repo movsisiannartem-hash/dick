@@ -3,40 +3,57 @@
 import { MagnifyingGlassIcon, ToteSimpleIcon, UserIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
+import { useCartQuantity } from "../data/cart";
+import { storefrontHome } from "../data/products";
 import { HeroBrandLogo } from "./HeroBrandLogo";
 import { StorefrontNavigation } from "./StorefrontNavigation";
 import { dispatchStorefrontIntent } from "./storefrontIntent";
 import type { StorefrontAction } from "./storefrontIntent";
-import { isSameTabClick, scrollToTop } from "./storefrontScroll";
+import { isSameTabClick, scrollToCatalogAfterMenu, scrollToTop } from "./storefrontScroll";
 
 function revealSettings(width: number) {
   if (width >= 1100) return { hold: 370, depth: .03 };
-  if (width >= 720) return { hold: 252, depth: .025 };
-  return { hold: 220, depth: .02 };
+  return { hold: 252, depth: .025 };
 }
 
 function smoothstep(fraction: number) {
   return fraction * fraction * (3 - 2 * fraction);
 }
 
-export function Header({ composition, onAction = dispatchStorefrontIntent }: {
-  composition: RefObject<HTMLDivElement | null>;
+const homeCatalog = `${storefrontHome}#catalog`;
+const visitCatalog = () => window.location.assign(homeCatalog);
+
+export function Header({ composition, productPage = false, onAction = dispatchStorefrontIntent }: {
+  composition?: RefObject<HTMLDivElement | null>;
+  productPage?: boolean;
   onAction?: StorefrontAction;
 }) {
   const header = useRef<HTMLElement>(null);
-  const [showWordmark, setShowWordmark] = useState(false);
+  const [catalogVisible, setCatalogVisible] = useState(false);
+  const quantity = useCartQuantity();
+  const showWordmark = productPage || catalogVisible;
 
   useEffect(() => {
     const bar = header.current;
-    const hero = composition.current;
+    const hero = composition?.current;
     const footer = hero?.querySelector<HTMLElement>(".hero-footer");
+    const stage = hero?.closest(".hero-stage");
     const catalog = document.getElementById("catalog");
-    if (!bar || !catalog || !hero || !footer) return;
+    if (!bar || !catalog || !hero || !footer || !stage) return;
 
     const white = !bar.closest('[data-catalog-theme="black"]');
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const viewport = window.visualViewport;
+    const nativeOverlap = matchMedia("(max-width: 800px), (hover: none) and (pointer: coarse)");
     let settings = revealSettings(window.innerWidth);
+    let viewportHeight = window.innerHeight;
+    let catalogTop = 0;
+    let headerHeight = 0;
+    let heroTop = 0;
+    let heroHeight = 0;
+    let stageTop = 0;
+    let sectionEnd = 0;
+    let stickyInset = 0;
+    let footerBottomInSection = 0;
 
     let visible = false;
     let frame = 0;
@@ -47,27 +64,29 @@ export function Header({ composition, onAction = dispatchStorefrontIntent }: {
       frame = requestAnimationFrame(() => {
         frame = 0;
         if (document.body.hasAttribute("data-nav-locked")) return;
-        const edge = catalog.getBoundingClientRect().top;
-        const distance = edge - bar.offsetHeight;
 
+        const y = window.scrollY;
+        const edge = catalogTop - y;
+        const distance = edge - headerHeight;
         let nextTransform = "";
         let nextOpacity = "";
-        if (white && !reducedMotion.matches && distance > 1) {
-          // Use the entire visible sweep so the composition never parks mid-transition.
-          const travel = Math.max(0, Math.min(window.scrollY, window.innerHeight - edge));
-          if (travel > 0) {
+        if (white && !reducedMotion.matches && y > 0 && distance > 1 && edge < viewportHeight) {
+          let footerBottom: number;
+          if (nativeOverlap.matches) {
+            // Match the native sticky position. The shirt never receives a scroll-driven transform.
+            const sectionTop = Math.min(Math.max(stageTop - y, stickyInset), sectionEnd - y);
+            footerBottom = sectionTop + footerBottomInSection;
+          } else {
+            const travel = Math.min(y, viewportHeight - edge);
             const span = travel + distance;
             const progress = smoothstep(travel / span);
             const offset = Math.min(settings.hold, span * .48) * progress;
             const scale = 1 - settings.depth * progress;
             nextTransform = `translateY(${offset}px) scale(${scale})`;
-
-            // The footer is the last row of the composition. Project its bottom
-            // using this frame's transform so the fade has no one-frame lag.
-            const footerBottom = hero.offsetTop - window.scrollY + offset + hero.offsetHeight * (1 + scale) / 2;
-            const clearance = edge - footerBottom;
-            if (clearance < 48) nextOpacity = String(smoothstep(Math.max(0, (clearance - 5) / 43)));
+            footerBottom = heroTop - y + offset + heroHeight * (1 + scale) / 2;
           }
+          const clearance = edge - footerBottom;
+          if (clearance < 48) nextOpacity = String(smoothstep(Math.max(0, (clearance - 5) / 43)));
         }
         if (nextTransform !== transform) {
           transform = nextTransform;
@@ -78,41 +97,67 @@ export function Header({ composition, onAction = dispatchStorefrontIntent }: {
           footer.style.opacity = opacity;
         }
 
-        // A small tolerance avoids toggling at subpixel scroll boundaries.
         const nextVisible = distance <= (white ? (visible ? 6 : 1) : (visible ? 26 : 2));
-        if (nextVisible === visible) return;
-        visible = nextVisible;
-        setShowWordmark(visible);
+        if (nextVisible !== visible) {
+          visible = nextVisible;
+          setCatalogVisible(visible);
+        }
       });
     };
 
-    const resize = () => {
+    const measure = () => {
+      if (document.body.hasAttribute("data-nav-locked")) return;
       settings = revealSettings(window.innerWidth);
+      viewportHeight = window.innerHeight;
+      catalogTop = catalog.getBoundingClientRect().top + window.scrollY;
+      headerHeight = bar.offsetHeight;
+      // The desktop scale belongs to the composition; use its untransformed position.
+      const section = hero.parentElement!;
+      const bounds = stage.getBoundingClientRect();
+      const sectionStyle = getComputedStyle(section);
+      const paddingTop = parseFloat(sectionStyle.paddingTop);
+      stageTop = bounds.top + window.scrollY;
+      heroTop = stageTop + paddingTop;
+      heroHeight = hero.offsetHeight;
+      stickyInset = parseFloat(sectionStyle.top);
+      sectionEnd = bounds.bottom + window.scrollY - section.getBoundingClientRect().height - parseFloat(sectionStyle.marginBottom);
+      footerBottomInSection = paddingTop + heroHeight;
       schedule();
     };
 
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", resize);
-    viewport?.addEventListener("resize", schedule);
-    reducedMotion.addEventListener("change", schedule);
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(stage);
+    sizes.observe(bar);
+    sizes.observe(hero);
+    measure();
+    const onScroll = () => {
+      if (!visible || window.scrollY <= catalogTop - headerHeight) schedule();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", measure);
+    window.addEventListener("pageshow", measure);
+    reducedMotion.addEventListener("change", measure);
+    nativeOverlap.addEventListener("change", measure);
     return () => {
       cancelAnimationFrame(frame);
+      sizes.disconnect();
       hero.style.removeProperty("transform");
       footer.style.removeProperty("opacity");
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", resize);
-      viewport?.removeEventListener("resize", schedule);
-      reducedMotion.removeEventListener("change", schedule);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("pageshow", measure);
+      reducedMotion.removeEventListener("change", measure);
+      nativeOverlap.removeEventListener("change", measure);
     };
   }, [composition]);
 
   return (
     <header ref={header} className="header" data-catalog-visible={showWordmark}>
-      <StorefrontNavigation onAction={onAction} />
-      <a className="header-home" href="#top" inert={!showWordmark} data-visible={showWordmark}
+      <StorefrontNavigation onAction={onAction} catalogHref={productPage ? homeCatalog : "#catalog"}
+        onCatalog={productPage ? visitCatalog : scrollToCatalogAfterMenu} />
+      <a className="header-home" href={productPage ? storefrontHome : "#top"} inert={!showWordmark} data-visible={showWordmark}
         aria-label="EGO — в начало страницы" onClick={(event) => {
-          if (!isSameTabClick(event)) return;
+          if (productPage || !isSameTabClick(event)) return;
           event.preventDefault();
           scrollToTop();
         }}>
@@ -125,9 +170,9 @@ export function Header({ composition, onAction = dispatchStorefrontIntent }: {
         <button className="icon-button account" type="button" aria-label="Личный кабинет" onClick={() => onAction({ action: "account" })}>
           <UserIcon weight="light" aria-hidden="true" />
         </button>
-        <button className="icon-button cart" type="button" aria-label="Корзина, 0 товаров" onClick={() => onAction({ action: "cart" })}>
+        <button className="icon-button cart" type="button" aria-label={`Корзина. Количество товаров: ${quantity}`} onClick={() => onAction({ action: "cart" })}>
           <ToteSimpleIcon weight="light" aria-hidden="true" />
-          <span aria-hidden="true">(0)</span>
+          <span aria-hidden="true">({quantity})</span>
         </button>
       </div>
     </header>

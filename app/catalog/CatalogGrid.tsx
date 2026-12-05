@@ -1,7 +1,10 @@
 /* eslint-disable @next/next/no-img-element -- the static export uses shared, pre-sized WebP files. */
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { isSameTabClick } from "../components/storefrontScroll";
+import { readStorefrontEntry, rememberStorefrontEntry } from "../components/storefrontHistory";
+import { priceFormat, productHref } from "../data/products";
 import type { Product } from "../data/products";
 
 const blackSizes = [
@@ -14,12 +17,6 @@ const whiteSizes = [
   "calc(clamp(230px, 19.5vw, 280px) * 1.12)",
 ].join(", ");
 
-const priceFormat = new Intl.NumberFormat("ru-RU", {
-  style: "currency",
-  currency: "RUB",
-  maximumFractionDigits: 0,
-});
-
 export function CatalogGrid({ products, carouselReady }: { products: readonly Product[]; carouselReady: boolean }) {
   const grid = useRef<HTMLUListElement>(null);
   const [visibleImages, setVisibleImages] = useState<ReadonlySet<string>>(() => new Set());
@@ -29,6 +26,18 @@ export function CatalogGrid({ products, carouselReady }: { products: readonly Pr
   const [hasScrolled, setHasScrolled] = useState(false);
   const frontImage = products[0]?.frontImage;
   const canLoadImages = carouselReady || hasScrolled;
+
+  useLayoutEffect(() => {
+    const saved = readStorefrontEntry();
+    if (!saved?.seen.length) return;
+    const seen = new Set(saved.seen);
+    setVisibleImages(seen);
+    grid.current?.querySelectorAll<HTMLElement>("[data-catalog-image]").forEach((photo) => {
+      if (!seen.has(photo.dataset.catalogImage!)) return;
+      const card = photo.closest<HTMLElement>(".catalog-card");
+      if (card) card.dataset.catalogReveal = "shown";
+    });
+  }, []);
 
   useEffect(() => {
     if (canLoadImages) return;
@@ -180,6 +189,18 @@ export function CatalogGrid({ products, carouselReady }: { products: readonly Pr
               }}
               onPointerLeave={() => setHoveredId((id) => id === product.id ? null : id)}
             >
+              <a className="catalog-link" href={productHref(product.slug)} onClick={(event) => {
+                if (!isSameTabClick(event)) return;
+                rememberStorefrontEntry();
+                if (!matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+                const photos = event.currentTarget.querySelector(".catalog-photos");
+                const activeImage = photos?.querySelector<HTMLImageElement>(
+                  photos.getAttribute("data-front") === "true" ? ".catalog-front" : ".catalog-back",
+                );
+                if (!activeImage?.complete || !activeImage.naturalWidth) return;
+                activeImage.style.viewTransitionName = "ego-garment";
+                window.addEventListener("pageshow", () => { activeImage.style.viewTransitionName = ""; }, { once: true });
+              }}>
               <div className="catalog-photos" data-catalog-image={product.id}
                 data-front={frontReady && hoveredId === product.id}>
                 {shouldLoad ? image : <noscript>{image}</noscript>}
@@ -200,6 +221,7 @@ export function CatalogGrid({ products, carouselReady }: { products: readonly Pr
                 <p className="catalog-player">{product.player}</p>
                 <p className="catalog-price">{priceFormat.format(product.price)}</p>
               </div>
+              </a>
             </article>
           </li>
         );

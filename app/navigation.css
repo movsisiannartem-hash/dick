@@ -11,7 +11,7 @@ body[data-nav-locked] {
 }
 
 .menu-icon { display: block; flex: none; }
-body[data-nav-locked] .menu-trigger .menu-icon { visibility: hidden; }
+body:has(.storefront-nav[open]) .menu-trigger .menu-icon { visibility: hidden; }
 
 .menu-icon-upper, .menu-icon-lower, .menu-icon-lower line {
   transition: transform 280ms var(--ease-out);

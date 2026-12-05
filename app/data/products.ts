@@ -1,3 +1,6 @@
+export const shirtSizes = ["XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL", "6XL"] as const;
+export type ShirtSize = (typeof shirtSizes)[number];
+
 export type Product = Readonly<{
   id: string;
   title: string;
@@ -9,10 +12,29 @@ export type Product = Readonly<{
   player: string;
   price: number;
   frontImage: string;
+  backThumbnail: string;
+  frontThumbnail: string;
+  sizes: readonly ShirtSize[];
+  description?: string;
+  care?: string;
+  delivery?: string;
+  additionalPhotos?: readonly { src: string; thumbnail: string; label: string }[];
 }>;
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const frontImage = `${basePath}/signature/ego-front.webp`;
+
+export const storefrontHome = `${basePath}/`;
+export const sizeChartImage = `${basePath}/signature/size-chart.png`;
+export const priceFormat = new Intl.NumberFormat("ru-RU", {
+  style: "currency",
+  currency: "RUB",
+  maximumFractionDigits: 0,
+});
+
+export function productHref(slug: string) {
+  return `${storefrontHome}products/${slug}/`;
+}
 
 function shirt(id: string, title: string, slug: string, player: string): Product {
   return {
@@ -21,6 +43,9 @@ function shirt(id: string, title: string, slug: string, player: string): Product
     player,
     price: 2000,
     frontImage,
+    frontThumbnail: `${basePath}/signature/ego-front-thumb.webp`,
+    backThumbnail: `${basePath}/signature/${slug}-thumb.webp`,
+    sizes: shirtSizes,
     image: `${basePath}/signature/${slug}-1280.webp`,
     smallImage: `${basePath}/signature/${slug}-640.webp`,
     mediumImage: `${basePath}/signature/${slug}-960.webp`,

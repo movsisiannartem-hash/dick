@@ -5,6 +5,18 @@ let finishSmoothScroll: (() => void) | undefined;
 
 const scrollKeys = new Set(["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "]);
 
+export function lockPage() {
+  const { scrollX, scrollY } = window;
+  const body = document.body;
+  body.style.setProperty("--nav-scroll-y", `${-scrollY}px`);
+  body.dataset.navLocked = "";
+  return () => {
+    delete body.dataset.navLocked;
+    body.style.removeProperty("--nav-scroll-y");
+    window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" });
+  };
+}
+
 export function isSameTabClick(event: MouseEvent<HTMLAnchorElement>) {
   return !event.defaultPrevented && event.button === 0
     && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
