@@ -34,7 +34,7 @@ export function AboutEgo() {
     <section id="about" className="about-ego" tabIndex={-1} aria-labelledby="about-ego-title">
       <div className="about-ego-inner" ref={composition}>
         <div className="about-ego-copy">
-          <h2 id="about-ego-title">О EGO</h2>
+          <h2 id="about-ego-title">О бренде</h2>
           <p>Здесь будет основной текст о бренде.</p>
           <p>Здесь будет дополнительный текст о бренде.</p>
         </div>

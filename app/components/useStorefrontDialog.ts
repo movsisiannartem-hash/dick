@@ -81,9 +81,10 @@ export function useStorefrontDialog() {
     } else {
       const timer = window.setTimeout(finish, 450);
       closeTimer.current = timer;
-      void animation.finished.then(() => {
+      const finishCurrentClose = () => {
         if (closeTimer.current === timer) finish();
-      }, () => {});
+      };
+      void animation.finished.then(finishCurrentClose, finishCurrentClose);
     }
   }
 

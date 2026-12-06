@@ -133,7 +133,7 @@ a.signature-footer-link:focus-visible { outline: 1px solid currentColor; outline
     --signature-stagger: 80ms;
   }
 
-  .signature-footer [data-signature-item] {
+  .signature-footer [data-signature-reveal="shown"] [data-signature-item] {
     transition: opacity var(--signature-duration) var(--ease-out) var(--signature-delay, 0ms),
       transform var(--signature-duration) var(--ease-out) var(--signature-delay, 0ms);
   }

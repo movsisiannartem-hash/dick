@@ -1,6 +1,7 @@
 import type { Direction } from "./carouselMotion";
 
 const decoding = new WeakMap<HTMLImageElement, Promise<boolean>>();
+const decodedSources = new WeakMap<HTMLImageElement, string>();
 
 function imageAt(stage: HTMLDivElement, offset: number) {
   return stage.querySelector<HTMLImageElement>(`[data-offset="${offset}"] img`)!;
@@ -11,6 +12,7 @@ function ready(image: HTMLImageElement) {
 }
 
 function load(image: HTMLImageElement, priority: "auto" | "low") {
+  if (ready(image) && decodedSources.get(image) === image.currentSrc) return Promise.resolve(true);
   if (image.dataset.src && priority === "auto" && !ready(image)) image.fetchPriority = "auto";
   const pending = decoding.get(image);
   if (pending) return pending;
@@ -18,7 +20,10 @@ function load(image: HTMLImageElement, priority: "auto" | "low") {
     image.srcset = image.dataset.srcset!;
     image.src = image.dataset.src;
   }
-  const request = image.decode().then(() => true, () => {
+  const request = image.decode().then(() => {
+    decodedSources.set(image, image.currentSrc);
+    return true;
+  }, () => {
     if (image.dataset.src && image.complete && !ready(image)) {
       image.removeAttribute("srcset");
       image.removeAttribute("src");
@@ -48,15 +53,6 @@ export async function prepareStepImages(stage: HTMLDivElement, direction: Direct
 export function warmCarouselImages(stage: HTMLDivElement, onVisibleImagesReady: () => void) {
   const images = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((offset) => imageAt(stage, offset));
   let cancelled = false;
-  let timer: ReturnType<typeof setTimeout>;
-
-  function warmLater(offsets: number[]) {
-    const [next, ...rest] = offsets;
-    if (cancelled || next === undefined) return;
-    timer = setTimeout(() => {
-      void load(images[next + 4], "low").then(() => warmLater(rest));
-    }, 750);
-  }
 
   void (async () => {
     await load(images[4], "auto");
@@ -64,12 +60,12 @@ export function warmCarouselImages(stage: HTMLDivElement, onVisibleImagesReady: 
     await Promise.all([load(images[3], "auto"), load(images[5], "auto")]);
     if (cancelled) return;
     onVisibleImagesReady();
-    await Promise.all([load(images[2], "low"), load(images[6], "low")]);
-    warmLater([3, -3, 4, -4]);
+    // Keep both swipe directions ready, one low-priority pair at a time.
+    for (const distance of [2, 3, 4]) {
+      if (cancelled) return;
+      await Promise.all([load(images[4 - distance], "low"), load(images[4 + distance], "low")]);
+    }
   })();
 
-  return () => {
-    cancelled = true;
-    clearTimeout(timer);
-  };
+  return () => { cancelled = true; };
 }

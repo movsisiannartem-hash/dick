@@ -9,15 +9,16 @@
   margin: 0;
   padding: 0;
   border: 0;
-  overflow: hidden;
+  /* The moving panel can receive focus without scrolling its dialog viewport. */
+  overflow: clip;
   overscroll-behavior: contain;
   color: #000;
   color-scheme: light;
   background: transparent;
 }
 
-.ego-dialog::backdrop { background: transparent; }
-.ego-dialog[data-visible]::backdrop { background: rgb(0 0 0 / .32); }
+.ego-dialog::backdrop { background: #000; opacity: 0; }
+.ego-dialog[data-visible]::backdrop { opacity: .32; }
 .ego-panel { background: #fff; }
 .ego-panel ::selection { background: #000; color: #fff; }
 .ego-panel a { color: inherit; text-decoration: none; }
@@ -200,7 +201,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .ego-dialog::backdrop { transition: background-color var(--panel-time, 300ms) var(--ease-out); }
+  .ego-dialog::backdrop { transition: opacity var(--panel-time, 300ms) var(--ease-out); }
   .search-panel { transition: transform var(--panel-time) var(--ease-out), opacity var(--panel-time) var(--ease-out); }
   .cart-panel { transition: transform var(--panel-time) var(--ease-out), opacity var(--panel-time) var(--ease-out); }
 }

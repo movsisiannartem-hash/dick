@@ -4,7 +4,7 @@ body[data-nav-locked] {
   position: fixed;
   inset-inline: 0;
   top: var(--nav-scroll-y);
-  overflow: hidden;
+  overflow: clip;
 }
 
 .menu-button {
@@ -143,7 +143,7 @@ body:has(.storefront-nav[open]) .menu-trigger .menu-icon { visibility: hidden; }
 .storefront-nav[data-open="true"] .storefront-nav-primary :is(button, a) {
   opacity: 1;
   transform: none;
-  --item-entrance: calc(60ms + var(--item-delay, 0ms));
+  --item-entrance: calc(30ms + var(--item-delay, 0ms));
 }
 
 .storefront-nav-secondary {
