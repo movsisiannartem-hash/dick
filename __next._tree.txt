@@ -1,6 +1,6 @@
-:HL["/dick/_next/static/css/c74281f50c956393.css","style"]
-:HL["/dick/_next/static/css/d4b5f55cd9fab4a7.css","style"]
-:HL["/dick/_next/static/css/8e72f39e89440ffc.css","style"]
-:HL["/dick/_next/static/css/9717f86cac0291d4.css","style"]
+:HL["/egoshop/_next/static/css/37852ec44914e4e7.css","style"]
+:HL["/egoshop/_next/static/css/d4b5f55cd9fab4a7.css","style"]
+:HL["/egoshop/_next/static/css/8e72f39e89440ffc.css","style"]
+:HL["/egoshop/_next/static/css/9717f86cac0291d4.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"TV-pwClEQVU_Eoq2uQ5jB","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"N8qfSGKtnBkFh02bnQd5J","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

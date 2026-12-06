@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-const home = new URL("https://movsisiannartem-hash.github.io/dick/");
+const home = new URL("https://movsisiannartem-hash.github.io/egoshop/");
 const shareImage = new URL("ego-signature-share.jpg", home).href;
 const shareAlt = "Белый логотип EGO и три футболки из коллекции Counter-Strike на чёрном фоне.";
 

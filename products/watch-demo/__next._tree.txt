@@ -1,7 +1,7 @@
-:HL["/dick/_next/static/css/c74281f50c956393.css","style"]
-:HL["/dick/_next/static/css/8e72f39e89440ffc.css","style"]
-:HL["/dick/_next/static/css/138e4c2e31e55b39.css","style"]
+:HL["/egoshop/_next/static/css/37852ec44914e4e7.css","style"]
+:HL["/egoshop/_next/static/css/8e72f39e89440ffc.css","style"]
+:HL["/egoshop/_next/static/css/138e4c2e31e55b39.css","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"watch-demo","s":[]},"h":65632,"c":"$Q3"}]]
 1:[["children",{"s":"products","h":131168,"c":"$Q2"}]]
-0:{"b":"TV-pwClEQVU_Eoq2uQ5jB","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}
+0:{"b":"N8qfSGKtnBkFh02bnQd5J","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}
