@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 const home = new URL("https://movsisiannartem-hash.github.io/egoshop/");
-const shareImage = new URL("ego-signature-share.jpg", home).href;
-const shareAlt = "Белый логотип EGO и три футболки из коллекции Counter-Strike на чёрном фоне.";
+const shareImage = new URL("ego-logo-share.jpg", home).href;
+const shareAlt = "Белый логотип EGO на чёрном фоне.";
 
 export function siteMetadata(title: string, description: string, route = ""): Metadata {
   const url = new URL(route, home).href;
