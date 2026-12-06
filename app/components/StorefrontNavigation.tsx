@@ -2,10 +2,8 @@ import { UserIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { HeroBrandLogo } from "./HeroBrandLogo";
-import { isSameTabClick, lockPage } from "./storefrontScroll";
+import { isSameTabClick, lockPage, primaryNavigation } from "./storefrontScroll";
 import type { StorefrontSection } from "./storefrontScroll";
-import { primaryNavigation, storefrontRoutes } from "./storefrontIntent";
-import type { StorefrontAction, StorefrontIntent } from "./storefrontIntent";
 
 const panelLayout = "(min-width: 960px)";
 
@@ -23,10 +21,7 @@ function NavigationIcon() {
   );
 }
 
-type NavigationAction = "account" | "privacy";
-
-export function StorefrontNavigation({ onAction, sectionHref, onSection }: {
-  onAction: StorefrontAction;
+export function StorefrontNavigation({ sectionHref, onSection }: {
   sectionHref: (section: StorefrontSection) => string;
   onSection: (section: StorefrontSection) => void;
 }) {
@@ -98,14 +93,6 @@ export function StorefrontNavigation({ onAction, sectionHref, onSection }: {
     closeMenu();
   }
 
-  function navigate(action: NavigationAction) {
-    closeMenu();
-    const intent: StorefrontIntent = action === "privacy"
-      ? { action, route: storefrontRoutes[action] }
-      : { action };
-    onAction(intent);
-  }
-
   function wrapFocus(event: KeyboardEvent<HTMLDialogElement>) {
     if (event.key !== "Tab") return;
     event.currentTarget.removeAttribute("data-pointer-focus");
@@ -171,11 +158,11 @@ export function StorefrontNavigation({ onAction, sectionHref, onSection }: {
               ))}
             </nav>
             <nav className="storefront-nav-secondary" aria-label="Дополнительная навигация">
-              <button type="button" onClick={() => navigate("account")}>
+              <button type="button" disabled>
                 <UserIcon size={24} weight="light" aria-hidden="true" />
                 Личный кабинет
               </button>
-              <button className="storefront-nav-privacy" type="button" onClick={() => navigate("privacy")}>
+              <button className="storefront-nav-privacy" type="button" disabled>
                 Политика конфиденциальности
               </button>
             </nav>

@@ -11,7 +11,6 @@ import { ProductCarousel } from "./ProductCarousel";
 import { SignatureFooter } from "./SignatureFooter";
 import { heroIntroScript } from "./heroIntro";
 import { storefrontViewportScript } from "./storefrontViewport";
-import { dispatchStorefrontIntent } from "./storefrontIntent";
 import { readStorefrontEntry, rememberStorefrontEntry } from "./storefrontHistory";
 
 const catalogThemeScript = `
@@ -36,7 +35,7 @@ export function Hero() {
   return (
     <div className="signature" id="top" suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: catalogThemeScript + storefrontViewportScript + heroIntroScript }} />
-      <Header composition={composition} onAction={dispatchStorefrontIntent} />
+      <Header composition={composition} />
       <main>
         <div className="hero-boundary">
           <div className="hero-stage">

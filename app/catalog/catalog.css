@@ -167,6 +167,7 @@
 
   .catalog-back { transition: opacity 170ms linear 100ms; }
   .catalog-front { transition: opacity 170ms linear; }
+  .catalog-card[data-catalog-photo-late] .catalog-back { opacity: 0; }
 
   .catalog-photos[data-front="true"] .catalog-back { transition-delay: 0s; }
   .catalog-photos[data-front="true"] .catalog-front { transition-delay: 100ms; }

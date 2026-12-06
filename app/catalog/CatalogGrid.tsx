@@ -81,38 +81,47 @@ export function CatalogGrid({ products, carouselReady }: { products: readonly Pr
 
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const cards = Array.from(list.querySelectorAll<HTMLElement>(".catalog-card:not([data-catalog-reveal])"));
-    const inView = new Set<HTMLElement>();
+    const inView = new Map<HTMLElement, number>();
     const ready = new Set<HTMLElement>();
-    let staggerTimer: number | undefined;
+    let revealTimer: number | undefined;
+    let nextRevealAt = 0;
     let disposed = false;
 
     function revealNext() {
-      if (staggerTimer !== undefined) return;
+      window.clearTimeout(revealTimer);
+      const now = performance.now();
       for (const card of cards) {
-        if (!inView.has(card)) continue;
-        if (!motion.matches && !ready.has(card)) return;
+        const entered = inView.get(card);
+        if (entered === undefined) continue;
+        const photoReady = ready.has(card);
+        if (!motion.matches) {
+          // A stalled image must not keep the product and the rest of the row hidden.
+          const delay = Math.max(nextRevealAt, photoReady ? 0 : entered + 1100) - now;
+          if (delay > 0) {
+            revealTimer = window.setTimeout(revealNext, delay);
+            return;
+          }
+          if (!photoReady) card.dataset.catalogPhotoLate = "";
+          nextRevealAt = now + 140;
+        }
         inView.delete(card);
         observer.unobserve(card);
         card.dataset.catalogReveal = motion.matches ? "shown" : "running";
-        if (motion.matches) continue;
-
-        staggerTimer = window.setTimeout(() => {
-          staggerTimer = undefined;
-          revealNext();
-        }, 140);
-        return;
       }
     }
 
     function preparePhoto(target: EventTarget | null) {
       if (!(target instanceof HTMLImageElement) || !target.matches(".catalog-back")) return;
-      const card = target.closest<HTMLElement>('.catalog-card[data-catalog-reveal="pending"]');
+      const card = target.closest<HTMLElement>(
+        '.catalog-card:is([data-catalog-reveal="pending"], [data-catalog-photo-late])',
+      );
       if (!card || ready.has(card)) return;
 
       // Start the reveal once the image can paint. A failed image still exposes the product link.
       void target.decode().catch(() => undefined).then(() => {
         if (disposed || !target.complete) return;
         ready.add(card);
+        delete card.dataset.catalogPhotoLate;
         revealNext();
       });
     }
@@ -122,7 +131,7 @@ export function CatalogGrid({ products, carouselReady }: { products: readonly Pr
       for (const { intersectionRatio, target } of entries) {
         const card = target as HTMLElement;
         if (card.dataset.catalogReveal !== "pending") continue;
-        if (intersectionRatio >= 0.14) inView.add(card);
+        if (intersectionRatio >= 0.14) inView.set(card, performance.now());
         else inView.delete(card);
       }
       revealNext();
@@ -150,8 +159,8 @@ export function CatalogGrid({ products, carouselReady }: { products: readonly Pr
       revealNext();
     };
     const finishRunningReveals = () => {
-      window.clearTimeout(staggerTimer);
-      staggerTimer = undefined;
+      window.clearTimeout(revealTimer);
+      nextRevealAt = 0;
       for (const card of cards) {
         if (card.dataset.catalogReveal === "running") card.dataset.catalogReveal = "shown";
       }
@@ -176,6 +185,7 @@ export function CatalogGrid({ products, carouselReady }: { products: readonly Pr
       finishRunningReveals();
       for (const card of cards) {
         if (card.dataset.catalogReveal === "pending") delete card.dataset.catalogReveal;
+        delete card.dataset.catalogPhotoLate;
       }
     };
   }, [products]);

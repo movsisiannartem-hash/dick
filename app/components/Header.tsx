@@ -8,8 +8,6 @@ import { storefrontHome } from "../data/products";
 import { HeroBrandLogo } from "./HeroBrandLogo";
 import { CartPanel, SearchPanel } from "./ShopPanels";
 import { StorefrontNavigation } from "./StorefrontNavigation";
-import { dispatchStorefrontIntent } from "./storefrontIntent";
-import type { StorefrontAction } from "./storefrontIntent";
 import { isSameTabClick, scrollToCatalogAfterMenu, scrollToSectionAfterMenu, scrollToTop } from "./storefrontScroll";
 import type { StorefrontSection } from "./storefrontScroll";
 import { useStorefrontDialog } from "./useStorefrontDialog";
@@ -30,10 +28,9 @@ const homeSection = (section: StorefrontSection) => `${storefrontHome}${sectionH
 const visitSection = (section: StorefrontSection) => window.location.assign(homeSection(section));
 const visitCatalog = () => visitSection("catalog");
 
-export function Header({ composition, productPage = false, onAction = dispatchStorefrontIntent }: {
+export function Header({ composition, productPage = false }: {
   composition?: RefObject<HTMLDivElement | null>;
   productPage?: boolean;
-  onAction?: StorefrontAction;
 }) {
   const header = useRef<HTMLElement>(null);
   const [section, setSection] = useState<HeaderSection | null>(null);
@@ -185,7 +182,7 @@ export function Header({ composition, productPage = false, onAction = dispatchSt
   return (
     <header ref={header} className="header" data-catalog-visible={section === "catalog"} data-about-visible={section === "about"}
       data-section-ready={productPage || section !== null}>
-      <StorefrontNavigation onAction={onAction} sectionHref={productPage ? homeSection : sectionHash}
+      <StorefrontNavigation sectionHref={productPage ? homeSection : sectionHash}
         onSection={productPage ? visitSection : scrollToSectionAfterMenu} />
       <a className="header-home" href={productPage ? storefrontHome : "#top"} inert={!showWordmark} data-visible={showWordmark}
         aria-label="EGO — в начало страницы" onClick={(event) => {
@@ -200,7 +197,7 @@ export function Header({ composition, productPage = false, onAction = dispatchSt
           onClick={(event) => search.open(event.currentTarget, searchInput.current, true)}>
           <MagnifyingGlassIcon weight="light" aria-hidden="true" />
         </button>
-        <button className="icon-button account" type="button" aria-label="Личный кабинет" onClick={() => onAction({ action: "account" })}>
+        <button className="icon-button account" type="button" aria-label="Личный кабинет" disabled>
           <UserIcon weight="light" aria-hidden="true" />
         </button>
         <button className="icon-button cart" type="button" aria-label={`Корзина. Количество товаров: ${quantity}`}

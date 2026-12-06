@@ -168,10 +168,18 @@ body:has(.storefront-nav[open]) .menu-trigger .menu-icon { visibility: hidden; }
   text-transform: none;
 }
 
+.storefront-nav-secondary button:disabled {
+  color: #a3a3a3;
+  cursor: default;
+}
+
+.header .account:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .storefront-nav-primary :is(button, a):hover,
-  .storefront-nav-secondary button:hover { color: #b5b5b5; }
-  .storefront-nav-secondary .storefront-nav-privacy:hover { color: #ddd; }
+  .storefront-nav-primary a:hover { color: #b5b5b5; }
 }
 
 @media (min-width: 960px) {

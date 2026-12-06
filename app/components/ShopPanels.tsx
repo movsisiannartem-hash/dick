@@ -3,7 +3,7 @@
 /* The storefront serves pre-sized originals from its static export. */
 /* eslint-disable @next/next/no-img-element */
 import { ArrowUpRightIcon, MagnifyingGlassIcon, MinusIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { MouseEvent, RefObject } from "react";
 import { changeCartLine, useCartLines } from "../data/cart";
 import { priceFormat, products, productHref } from "../data/products";
@@ -27,6 +27,11 @@ export function SearchPanel({ dialog, input }: {
   input: RefObject<HTMLInputElement | null>;
 }) {
   const [query, setQuery] = useState("");
+  const { afterClose } = dialog;
+  useEffect(() => {
+    afterClose.current = () => setQuery("");
+    return () => { afterClose.current = null; };
+  }, [afterClose]);
   const search = query.trim().toLowerCase();
   const results = search ? products.filter(({ title, player }) =>
     title.toLowerCase().includes(search) || player.toLowerCase().includes(search)) : [];
@@ -39,8 +44,7 @@ export function SearchPanel({ dialog, input }: {
           event.preventDefault();
           dialog.close();
         }
-      }}
-      onClose={(event) => { if (!event.currentTarget.open) setQuery(""); }}>
+      }}>
       <div className="ego-panel search-panel">
         <div className="search-bar">
           <div className="search-field">

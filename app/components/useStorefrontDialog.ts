@@ -6,6 +6,7 @@ import { lockPage } from "./storefrontScroll";
 
 export function useStorefrontDialog() {
   const ref = useRef<HTMLDialogElement>(null);
+  const afterClose = useRef<(() => void) | null>(null);
   const cleanup = useRef<(() => void) | null>(null);
   const closeTimer = useRef<number | undefined>(undefined);
   const trigger = useRef<HTMLElement | null>(null);
@@ -70,6 +71,7 @@ export function useStorefrontDialog() {
       dialog.close();
       cleanup.current?.();
       cleanup.current = null;
+      afterClose.current?.();
       if (after) after();
       else trigger.current?.focus({ preventScroll: true });
       trigger.current = null;
@@ -89,7 +91,7 @@ export function useStorefrontDialog() {
   }
 
   return {
-    ref, open, close,
+    ref, open, close, afterClose,
     onCancel(event: SyntheticEvent<HTMLDialogElement>) {
       event.preventDefault();
       close();

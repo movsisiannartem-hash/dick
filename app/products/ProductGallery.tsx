@@ -33,7 +33,8 @@ export function ProductGallery({ product, preview, ref }: { product: Product; pr
   }
 
   useLayoutEffect(() => {
-    if (images.current[0]?.complete) decodeBack();
+    // The browser may finish a preloaded response during hydration, before its load handler is attached.
+    decodeBack();
   }, []);
 
   function select(index: number) {

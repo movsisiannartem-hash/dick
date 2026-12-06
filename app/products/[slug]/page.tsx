@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { products } from "../../data/products";
+import { siteMetadata } from "../../data/siteMetadata";
 import { Header } from "../../components/Header";
 import { storefrontViewportScript } from "../../components/storefrontViewport";
 import { ProductDetails } from "../ProductDetails";
@@ -25,8 +26,12 @@ async function resolveProduct({ params }: PageProps) {
 }
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
-  const { title, player } = await resolveProduct(props);
-  return { title: `${title} — ${player} | EGO` };
+  const { title, player, slug } = await resolveProduct(props);
+  return siteMetadata(
+    `${title} — ${player} | EGO`,
+    `Футболка EGO ${title} с принтом ${player} из коллекции Counter-Strike.`,
+    `products/${slug}/`,
+  );
 }
 
 export default async function ProductPage(props: PageProps) {

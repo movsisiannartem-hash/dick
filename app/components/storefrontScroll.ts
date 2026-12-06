@@ -1,6 +1,10 @@
 import type { MouseEvent } from "react";
 
-import type { primaryNavigation } from "./storefrontIntent";
+export const primaryNavigation = [
+  { title: "Каталог", action: "catalog" },
+  { title: "О бренде", action: "about" },
+  { title: "Контакты", action: "contacts" },
+] as const;
 
 export type StorefrontSection = (typeof primaryNavigation)[number]["action"];
 
